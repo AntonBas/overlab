@@ -3,16 +3,16 @@ package gg.overlab.backend.collector.client;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import gg.overlab.backend.collector.CollectorFixtures;
 import gg.overlab.backend.collector.snapshot.InvalidSnapshotException;
 import gg.overlab.backend.collector.snapshot.RatesValidator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 class BlizzardResponseContractTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
     private final RatesValidator validator = new RatesValidator(CollectorFixtures.properties(1));
 
     @Test
@@ -51,7 +51,7 @@ class BlizzardResponseContractTest {
     }
 
     private List<BlizzardRatesResponse.HeroRate> parse(String json) throws Exception {
-        return objectMapper.readValue(json, BlizzardRatesResponse.class).rates().rates();
+        return jsonMapper.readValue(json, BlizzardRatesResponse.class).rates().rates();
     }
 
     private String heroes(int count, String winRateField, String pickRateField) {
