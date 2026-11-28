@@ -15,6 +15,7 @@ import {
 } from "../utils/relationPaths";
 import { KEEP_SCROLL_STATE } from "../../../utils/keepScroll";
 import { RelatedHeroes } from "./RelatedHeroes";
+import { relationsTitle } from "../utils/relationsTitle";
 
 interface RelationTab {
   id: RelationTabId;
@@ -97,6 +98,8 @@ export function RelationTabs({
     return null;
   }
 
+  const hasSynergies = tabs.some((tab) => tab.id === "synergies");
+  const sectionLabel = hasSynergies ? "Counters and synergies" : "Counters";
   const requested = relationTabIdOf(requestedTab);
   const active = tabs.find((tab) => tab.id === requested) ?? tabs[0];
 
@@ -118,20 +121,14 @@ export function RelationTabs({
       {showHeading && (
         <div className="section__heading">
           <h2>
-            {heroName
-              ? `${heroName} counters and synergies`
-              : "Counters and synergies"}
+            {heroName ? relationsTitle(heroName, hasSynergies) : sectionLabel}
           </h2>
         </div>
       )}
       {description && (
         <p className="muted section__description">{description}</p>
       )}
-      <div
-        className="segmented"
-        role="tablist"
-        aria-label="Counters and synergies"
-      >
+      <div className="segmented" role="tablist" aria-label={sectionLabel}>
         {tabs.map((tab) => (
           <Link
             key={tab.id}

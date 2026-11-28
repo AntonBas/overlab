@@ -76,14 +76,36 @@ describe("HeroCountersPage", () => {
     renderPage();
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Mauga counters and synergies",
-      }),
+      await screen.findByRole("heading", { name: "Mauga counters" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Full Mauga page" }),
     ).toHaveAttribute("href", "/heroes/mauga");
     expect(screen.getByRole("tab", { name: /Strong against/ })).toBeVisible();
+  });
+
+  it("mentions synergies when the hero has some", async () => {
+    vi.mocked(fetchCounters).mockResolvedValue({
+      counters: [],
+      counteredBy: [],
+    });
+    vi.mocked(fetchSynergies).mockResolvedValue([
+      {
+        slug: "ana",
+        name: "Ana",
+        role: "SUPPORT",
+        note: null,
+        portraitUrl: null,
+      },
+    ]);
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Mauga counters and synergies",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("says so when the hero has no recommendations yet", async () => {
