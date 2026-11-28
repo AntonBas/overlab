@@ -135,7 +135,7 @@ public class SeoPageResolver {
             String name = hero.name();
             String title = switch (kind) {
                 case "perks" -> name + " perks: best Minor and Major perks";
-                case "counters" -> counterTab == null ? name + " counters and synergies"
+                case "counters" -> counterTab == null ? contentBuilder.relationsTitle(hero)
                         : counterTabTitle(name, counterTab);
                 case "guides" -> name + " guides: spots, setups and tips";
                 default -> "Best and worst maps for " + name;
@@ -144,8 +144,7 @@ public class SeoPageResolver {
                 case "perks" -> "Best Overwatch " + name + " perks: every Minor and Major perk with a description,"
                         + " a rating and why it is worth taking.";
                 case "counters" -> counterTab == null
-                        ? "Overwatch " + name + " counters: the heroes " + name + " is strong against,"
-                        + " the heroes that counter " + name + " and who works well with " + name + "."
+                        ? countersDescription(name, contentBuilder.hasSynergies(hero))
                         : counterTabDescription(name, counterTab);
                 case "guides" -> "Overwatch " + name + " video guides: spots, setups, ultimates and tips for every"
                         + " map.";
@@ -154,7 +153,7 @@ public class SeoPageResolver {
             };
             String heading = switch (kind) {
                 case "perks" -> name + " perks";
-                case "counters" -> counterTab == null ? name + " counters and synergies"
+                case "counters" -> counterTab == null ? contentBuilder.relationsTitle(hero)
                         : counterTabTitle(name, counterTab);
                 case "guides" -> name + " guides";
                 default -> name + " maps";
@@ -179,6 +178,13 @@ public class SeoPageResolver {
                     List.of(breadcrumbList(crumbs)),
                     sections, imagePath(hero.portraitUrl()), imagePath(hero.portraitUrl()) != null));
         });
+    }
+
+    private static String countersDescription(String name, boolean hasSynergies) {
+        String lead = "Overwatch " + name + " counters: the heroes " + name + " is strong against";
+        return hasSynergies
+                ? lead + ", the heroes that counter " + name + " and who works well with " + name + "."
+                : lead + " and the heroes that counter " + name + ".";
     }
 
     private static String counterTabTitle(String name, String counterTab) {

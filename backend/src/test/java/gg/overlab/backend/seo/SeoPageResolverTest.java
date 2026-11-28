@@ -108,9 +108,13 @@ class SeoPageResolverTest {
         List<SeoSection> content = List.of(new SeoSection("Section", List.of(SeoItem.plain("Item"))));
         when(contentBuilder.heroCounters(ana)).thenReturn(content);
         when(contentBuilder.heroMaps(ana)).thenReturn(content);
+        when(contentBuilder.relationsTitle(ana)).thenReturn("Ana counters and synergies");
+        when(contentBuilder.hasSynergies(ana)).thenReturn(true);
 
         assertThat(resolver.resolve("/heroes/ana/counters")).hasValueSatisfying(page -> {
             assertThat(page.title()).isEqualTo("Ana counters and synergies");
+            assertThat(page.heading()).isEqualTo("Ana counters and synergies");
+            assertThat(page.description()).contains("who works well with Ana");
             assertThat(page.path()).isEqualTo("/heroes/ana/counters");
         });
         assertThat(resolver.resolve("/heroes/ana/maps")).hasValueSatisfying(page -> {
