@@ -60,19 +60,19 @@ public class SupplementalAbilities {
 
     private static Entry toEntry(Map<?, ?> values) {
         return new Entry((String) values.get("hero"), (String) values.get("slug"), (String) values.get("name"),
-                (String) values.get("description"), AbilityControl.valueOf((String) values.get("control")),
-                (String) values.get("after"));
+                (String) values.get("description"), (String) values.get("icon"),
+                AbilityControl.valueOf((String) values.get("control")), (String) values.get("after"));
     }
 
-    private record Entry(String heroSlug, String slug, String name, String description, AbilityControl control,
-                         String after) {
+    private record Entry(String heroSlug, String slug, String name, String description, String iconUrl,
+                         AbilityControl control, String after) {
 
         private boolean isSameAbility(ParsedAbility ability) {
             return ability.slug().equals(slug) || baseName(ability.name()).equals(baseName(name));
         }
 
         private ParsedAbility toParsedAbility() {
-            return new ParsedAbility(slug, name, description, null, 0, control, true);
+            return new ParsedAbility(slug, name, description, iconUrl, 0, control, true);
         }
 
         private static String baseName(String name) {

@@ -24,6 +24,25 @@ class SupplementalAbilitiesTest {
     }
 
     @Test
+    void addsFlashHealOnTheReloadButtonAfterResurrect() {
+        List<ParsedAbility> abilities = supplementalAbilities.complete("mercy",
+                List.of(parsed("resurrect", "Resurrect", 0), parsed("valkyrie", "Valkyrie", 1)));
+
+        assertThat(abilities).extracting(ParsedAbility::slug).containsExactly("resurrect", "flash-heal", "valkyrie");
+        assertThat(abilities.get(1).defaultControl()).isEqualTo(AbilityControl.RELOAD);
+    }
+
+    @Test
+    void takesIconsFromTheCommunityWiki() {
+        List<ParsedAbility> abilities = supplementalAbilities.complete("mauga",
+                List.of(parsed("overrun", "Overrun", 0)));
+
+        assertThat(abilities).filteredOn(ParsedAbility::supplemental).extracting(ParsedAbility::iconUrl)
+                .containsExactly("https://overwatch.weirdgloop.org/images/Ability_Incendiary_Chaingun.png",
+                        "https://overwatch.weirdgloop.org/images/Ability_Volatile_Chaingun.png");
+    }
+
+    @Test
     void placesAbilitiesWithoutAnAnchorFirstAndChainsThem() {
         List<ParsedAbility> abilities = supplementalAbilities.complete("mauga",
                 List.of(parsed("overrun", "Overrun", 0)));
