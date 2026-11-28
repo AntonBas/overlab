@@ -4,6 +4,7 @@
     "slug": "reconstruction",
     "name": "Reconstruction",
     "description": "Damage dealt by abilities restores Domina's shields. It does not repair Barrier Array.",
+    "icon": "https://overwatch.weirdgloop.org/images/Passive_Reconstruction.png",
     "control": "PASSIVE",
     "after": "panopticon"
   },
@@ -12,6 +13,7 @@
     "slug": "the-best-defense",
     "name": "The Best Defense",
     "description": "Damaging enemies with abilities grants temporary overhealth that fades after a short time.",
+    "icon": "https://overwatch.weirdgloop.org/images/Passive_The_Best_Defense....png",
     "control": "PASSIVE",
     "after": "meteor-strike"
   },
@@ -20,6 +22,7 @@
     "slug": "siphon-blaster",
     "name": "Siphon Blaster",
     "description": "Temporarily switch to a semi-automatic pistol with explosive, life-stealing rounds, moving faster and jumping higher. Firing builds heat, and overheating ends it early.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Siphon_Blaster.png",
     "control": "ABILITY_1",
     "after": "synthetic-burst-rifle"
   },
@@ -28,6 +31,7 @@
     "slug": "revdraw-crossbow",
     "name": "Revdraw Crossbow",
     "description": "Automatic crossbow that fires a rapid stream of bolts.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Revdraw_Crossbow.png",
     "control": "PRIMARY_FIRE",
     "after": null
   },
@@ -36,6 +40,7 @@
     "slug": "jagged-blade",
     "name": "Jagged Blade",
     "description": "Throw a blade that wounds the enemy it hits. Activate again to recall it, pulling an impaled enemy toward you. Quick melee also wounds.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Jagged_Blade.png",
     "control": "SECONDARY_FIRE",
     "after": "scattergun"
   },
@@ -44,6 +49,7 @@
     "slug": "incendiary-chaingun",
     "name": "Incendiary Chaingun",
     "description": "Fire Gunny, an automatic chaingun that sets enemies on fire after enough hits.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Incendiary_Chaingun.png",
     "control": "PRIMARY_FIRE",
     "after": null
   },
@@ -52,14 +58,25 @@
     "slug": "volatile-chaingun",
     "name": "Volatile Chaingun",
     "description": "Fire Cha-Cha, an automatic chaingun that deals critical damage to burning enemies. Firing both chainguns together slows your movement.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Volatile_Chaingun.png",
     "control": "SECONDARY_FIRE",
     "after": "incendiary-chaingun"
+  },
+  {
+    "hero": "mercy",
+    "slug": "flash-heal",
+    "name": "Flash Heal",
+    "description": "Instantly heal the ally linked to Caduceus Staff, with double healing on allies below half health. Works while healing or boosting damage.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Flash_Heal.png",
+    "control": "RELOAD",
+    "after": "resurrect"
   },
   {
     "hero": "ramattra",
     "slug": "block-nemesis-form",
     "name": "Block (Nemesis Form)",
     "description": "Hold to brace and reduce incoming damage from the front.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Block.png",
     "control": "SECONDARY_FIRE",
     "after": "pummel-nemesis-form"
   },
@@ -68,6 +85,7 @@
     "slug": "nemesis-form",
     "name": "Nemesis Form",
     "description": "Transform for a short time, gaining bonus armor and movement speed. Void Accelerator and Void Barrier are replaced by Pummel and Block.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Nemesis_Form.png",
     "control": "ABILITY_1",
     "after": "block-nemesis-form"
   },
@@ -76,6 +94,7 @@
     "slug": "dire-triggers",
     "name": "Dire Triggers",
     "description": "Fire both shotguns in a quick two-blast volley with a tighter spread and a longer effective range.",
+    "icon": "https://overwatch.weirdgloop.org/images/Ability_Dire_Triggers.png",
     "control": "SECONDARY_FIRE",
     "after": "hellfire-shotguns"
   }

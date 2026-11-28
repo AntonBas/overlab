@@ -17,6 +17,7 @@ export type AbilityControl =
   | "SECONDARY_FIRE"
   | "ABILITY_1"
   | "ABILITY_2"
+  | "RELOAD"
   | "ULTIMATE"
   | "JUMP"
   | "CROUCH"
