@@ -16,6 +16,7 @@ import type {
   RelatedHero,
 } from "../../../types/hero";
 import { relationPath, type RelationTabId } from "../utils/relationPaths";
+import { relationsTitle } from "../utils/relationsTitle";
 
 interface RelationsOverviewProps {
   heroSlug: string;
@@ -89,12 +90,13 @@ export function RelationsOverview({
   if (rows.length === 0) {
     return null;
   }
+  const hasSynergies = rows.some((row) => row.key === "synergies");
 
   return (
     <section className="section">
       <div className="section__heading">
         <div className="section__title">
-          <h2>{heroName} counters and synergies</h2>
+          <h2>{relationsTitle(heroName, hasSynergies)}</h2>
           <p className="muted section__description">
             Curated recommendations, not statistics.
           </p>

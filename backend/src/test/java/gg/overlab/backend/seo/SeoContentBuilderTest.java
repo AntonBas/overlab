@@ -16,6 +16,10 @@ import gg.overlab.backend.hero.HeroService;
 import gg.overlab.backend.hero.ability.AbilityControl;
 import gg.overlab.backend.hero.ability.AbilityService;
 import gg.overlab.backend.hero.ability.dto.AbilityDto;
+import gg.overlab.backend.hero.category.CategoryMatchupType;
+import gg.overlab.backend.hero.category.HeroCategoryService;
+import gg.overlab.backend.hero.category.dto.CategoryMatchupDto;
+import gg.overlab.backend.hero.category.dto.HeroCategoriesDto;
 import gg.overlab.backend.hero.dto.HeroDto;
 import gg.overlab.backend.hero.perk.PerkPosition;
 import gg.overlab.backend.hero.perk.PerkRecommendation;
@@ -41,6 +45,7 @@ import gg.overlab.backend.stats.dto.StatsSnapshotDto;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class SeoContentBuilderTest {
@@ -50,13 +55,19 @@ class SeoContentBuilderTest {
     private final AbilityService abilityService = mock(AbilityService.class);
     private final PerkService perkService = mock(PerkService.class);
     private final HeroRelationService relationService = mock(HeroRelationService.class);
+    private final HeroCategoryService categoryService = mock(HeroCategoryService.class);
     private final StatsService statsService = mock(StatsService.class);
     private final GuideService guideService = mock(GuideService.class);
     private final StatsHistoryService historyService = mock(StatsHistoryService.class);
     private final PatchService patchService = mock(PatchService.class);
     private final SeoContentBuilder builder =
             new SeoContentBuilder(heroService, mapService, abilityService, perkService, relationService,
-                    new SeoStatsContent(statsService, historyService, patchService), guideService);
+                    categoryService, new SeoStatsContent(statsService, historyService, patchService), guideService);
+
+    @BeforeEach
+    void startWithoutCategoryMatchups() {
+        when(categoryService.findAll()).thenReturn(new HeroCategoriesDto(List.of(), List.of()));
+    }
 
     private HeroDto hero() {
         return new HeroDto("ana", "Ana", HeroRole.SUPPORT, "tactician", "d",
@@ -71,6 +82,22 @@ class SeoContentBuilderTest {
 
         assertThat(section.heading()).isEqualTo("Heroes");
         assertThat(section.items()).containsExactly(SeoItem.link("Ana (support)", "/heroes/ana"));
+    }
+
+    @Test
+    void mentionsSynergiesOnlyForHeroesThatHaveThem() {
+        assertThat(builder.relationsTitle(hero())).isEqualTo("Ana counters");
+
+        when(categoryService.findAll()).thenReturn(new HeroCategoriesDto(List.of(),
+                List.of(new CategoryMatchupDto("ana", "flyer", CategoryMatchupType.WORKS_WITH, null))));
+
+        assertThat(builder.relationsTitle(hero())).isEqualTo("Ana counters and synergies");
+
+        when(categoryService.findAll()).thenReturn(new HeroCategoriesDto(List.of(), List.of()));
+        when(relationService.getSynergies("ana"))
+                .thenReturn(List.of(new RelatedHeroDto("genji", "Genji", HeroRole.DAMAGE, null, null)));
+
+        assertThat(builder.relationsTitle(hero())).isEqualTo("Ana counters and synergies");
     }
 
     @Test
@@ -97,7 +124,7 @@ class SeoContentBuilderTest {
         List<SeoSection> sections = builder.heroDetails(hero());
 
         assertThat(sections).extracting(SeoSection::heading).containsExactly("Strengths", "Weaknesses", "Abilities",
-                "Ana perks", "Ana counters and synergies");
+                "Ana perks", "Ana counters");
         assertThat(sections.get(0).items()).extracting(SeoItem::text)
                 .containsExactly("Heals from range", "Strong against doomfist");
         assertThat(sections.get(2).items().getFirst().text()).isEqualTo("Sleep Dart: Puts an reinhardt to sleep");
@@ -105,7 +132,7 @@ class SeoContentBuilderTest {
                 SeoItem.plain("Ana has 1 perks: 1 Minor and 0 Major. Recommended: Sharp Eye."),
                 SeoItem.link("All Ana perks with descriptions", "/heroes/ana/perks"));
         assertThat(sections.get(4).items()).containsExactly(SeoItem.plain("Strong against: Doomfist"),
-                SeoItem.link("All Ana counters and synergies with explanations", "/heroes/ana/counters"));
+                SeoItem.link("All Ana counters with explanations", "/heroes/ana/counters"));
     }
 
     private HeroStatDto stat(String slug, String name, String win, String pick, String ban, String delta) {
@@ -246,7 +273,7 @@ class SeoContentBuilderTest {
         assertThat(builder.heroPerks(hero()).getFirst().items().getFirst().text())
                 .isEqualTo("Ana has 2 perks: 1 Minor and 1 Major. Recommended: Sharp Eye.");
         assertThat(builder.heroCounters(hero()).getFirst().items().getFirst().text())
-                .isEqualTo("Ana counters and synergies, curated by Overlab: Heroes Ana is strong against (1).");
+                .isEqualTo("Ana counters, curated by Overlab: Heroes Ana is strong against (1).");
     }
 
     private HeroChangeDto change(String slug, String name, String before, String after, String change,

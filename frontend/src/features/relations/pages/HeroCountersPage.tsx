@@ -24,8 +24,13 @@ import {
   relationTabIdOf,
   type RelationTabId,
 } from "../utils/relationPaths";
+import { relationsTitle } from "../utils/relationsTitle";
 
-function counterTabTitle(name: string, tabId: RelationTabId | undefined) {
+function counterTabTitle(
+  name: string,
+  tabId: RelationTabId | undefined,
+  hasSynergies: boolean,
+) {
   switch (tabId) {
     case "strong":
       return `Heroes ${name} is strong against`;
@@ -34,11 +39,15 @@ function counterTabTitle(name: string, tabId: RelationTabId | undefined) {
     case "synergies":
       return `${name} synergies`;
     default:
-      return `${name} counters and synergies`;
+      return relationsTitle(name, hasSynergies);
   }
 }
 
-function counterTabDescription(name: string, tabId: RelationTabId | undefined) {
+function counterTabDescription(
+  name: string,
+  tabId: RelationTabId | undefined,
+  hasSynergies: boolean,
+) {
   switch (tabId) {
     case "strong":
       return `Overwatch ${name} counters: the heroes ${name} is strong against and why.`;
@@ -47,7 +56,9 @@ function counterTabDescription(name: string, tabId: RelationTabId | undefined) {
     case "synergies":
       return `Overwatch ${name} synergies: the heroes that work well with ${name} and why.`;
     default:
-      return `Overwatch ${name} counters: the heroes ${name} is strong against, the heroes that counter ${name} and who works well with ${name}.`;
+      return hasSynergies
+        ? `Overwatch ${name} counters: the heroes ${name} is strong against, the heroes that counter ${name} and who works well with ${name}.`
+        : `Overwatch ${name} counters: the heroes ${name} is strong against and the heroes that counter ${name}.`;
   }
 }
 
@@ -61,10 +72,20 @@ export function HeroCountersPage() {
   const categories = useFetch(fetchHeroCategories, []);
   const name = hero.data?.name;
   useNoIndex(hero.error?.status === 404);
-  const tabId = relationTabIdOf(tab);
-  usePageTitle(name ? counterTabTitle(name, tabId) : undefined);
+  const matchups = categories.data?.matchups.filter(
+    (matchup) => matchup.heroSlug === slug,
+  );
+  const hasSynergies =
+    (synergies.data?.length ?? 0) > 0 ||
+    (matchups?.some((matchup) => matchup.type === "WORKS_WITH") ?? false);
+  const requestedTabId = relationTabIdOf(tab);
+  const tabId =
+    requestedTabId === "synergies" && !hasSynergies
+      ? undefined
+      : requestedTabId;
+  usePageTitle(name ? counterTabTitle(name, tabId, hasSynergies) : undefined);
   usePageDescription(
-    name ? counterTabDescription(name, tabId) : null,
+    name ? counterTabDescription(name, tabId, hasSynergies) : null,
     countersPath(slug),
   );
   useStructuredData(
@@ -78,7 +99,7 @@ export function HeroCountersPage() {
             ...(tabId
               ? [
                   {
-                    name: counterTabTitle(name, tabId),
+                    name: counterTabTitle(name, tabId, hasSynergies),
                     path: `/heroes/${slug}/counters/${RELATION_TAB_SLUGS[tabId]}`,
                   },
                 ]
@@ -106,9 +127,6 @@ export function HeroCountersPage() {
     ) : null;
   }
   const current = hero.data;
-  const matchups = categories.data?.matchups.filter(
-    (matchup) => matchup.heroSlug === slug,
-  );
   const empty =
     counters.data.counters.length +
       counters.data.counteredBy.length +
@@ -124,7 +142,7 @@ export function HeroCountersPage() {
       allHref="/counters"
       sectionPath="counters"
       allLabel="All counters"
-      title={`${current.name} counters and synergies`}
+      title={relationsTitle(current.name, hasSynergies)}
       subtitle="Curated recommendations, not statistics."
     >
       {empty ? (

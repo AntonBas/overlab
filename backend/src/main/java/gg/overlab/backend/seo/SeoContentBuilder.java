@@ -7,6 +7,8 @@ import gg.overlab.backend.guide.dto.GuideDto;
 import gg.overlab.backend.gamemap.MapService;
 import gg.overlab.backend.hero.HeroService;
 import gg.overlab.backend.hero.ability.AbilityService;
+import gg.overlab.backend.hero.category.CategoryMatchupType;
+import gg.overlab.backend.hero.category.HeroCategoryService;
 import gg.overlab.backend.hero.dto.HeroDto;
 import gg.overlab.backend.hero.perk.PerkRecommendation;
 import gg.overlab.backend.hero.perk.PerkService;
@@ -42,12 +44,14 @@ public class SeoContentBuilder {
     private final AbilityService abilityService;
     private final PerkService perkService;
     private final HeroRelationService relationService;
+    private final HeroCategoryService categoryService;
     private final SeoStatsContent statsContent;
     private final GuideService guideService;
 
     public SeoContentBuilder(HeroService heroService, MapService mapService, AbilityService abilityService,
                              PerkService perkService, HeroRelationService relationService,
-                             SeoStatsContent statsContent, GuideService guideService) {
+                             HeroCategoryService categoryService, SeoStatsContent statsContent,
+                             GuideService guideService) {
         this.statsContent = statsContent;
         this.guideService = guideService;
         this.heroService = heroService;
@@ -55,6 +59,18 @@ public class SeoContentBuilder {
         this.abilityService = abilityService;
         this.perkService = perkService;
         this.relationService = relationService;
+        this.categoryService = categoryService;
+    }
+
+    boolean hasSynergies(HeroDto hero) {
+        return !relationService.getSynergies(hero.slug()).isEmpty()
+                || categoryService.findAll().matchups().stream()
+                .anyMatch(matchup -> matchup.type() == CategoryMatchupType.WORKS_WITH
+                        && matchup.heroSlug().equals(hero.slug()));
+    }
+
+    String relationsTitle(HeroDto hero) {
+        return hero.name() + (hasSynergies(hero) ? " counters and synergies" : " counters");
     }
 
     static String readable(String text) {
@@ -92,8 +108,7 @@ public class SeoContentBuilder {
         List<SeoSection> sections = new ArrayList<>();
         add(sections, "Counters and synergies by hero", heroService.findAll().stream()
                 .filter(hero -> !heroCounters(hero).isEmpty())
-                .map(hero -> SeoItem.link(hero.name() + " counters and synergies",
-                        "/heroes/" + hero.slug() + "/counters"))
+                .map(hero -> SeoItem.link(relationsTitle(hero), "/heroes/" + hero.slug() + "/counters"))
                 .toList());
         if (sections.isEmpty()) {
             return heroList();
@@ -138,7 +153,7 @@ public class SeoContentBuilder {
         add(sections, "Abilities", abilityService.findByHero(hero.slug()).stream()
                 .map(ability -> SeoItem.plain(ability.name() + ": " + readable(ability.description()))).toList());
         add(sections, hero.name() + " perks", perkSummaryItems(hero));
-        add(sections, hero.name() + " counters and synergies", relationSummaryItems(hero));
+        add(sections, relationsTitle(hero), relationSummaryItems(hero));
         if (!statsContent.heroMapRankings(hero).isEmpty()) {
             add(sections, hero.name() + " maps", List.of(SeoItem.link("Best and worst maps for " + hero.name(),
                     "/heroes/" + hero.slug() + "/maps")));
@@ -162,7 +177,7 @@ public class SeoContentBuilder {
         addNames(items, "Countered by", counters.counteredBy());
         addNames(items, "Works well with", relationService.getSynergies(hero.slug()));
         if (!items.isEmpty()) {
-            items.add(SeoItem.link("All " + hero.name() + " counters and synergies with explanations",
+            items.add(SeoItem.link("All " + relationsTitle(hero) + " with explanations",
                     "/heroes/" + hero.slug() + "/counters"));
         }
         return items;
@@ -181,8 +196,8 @@ public class SeoContentBuilder {
             return relations;
         }
         List<SeoSection> sections = new ArrayList<>();
-        add(sections, hero.name() + " counters at a glance", List.of(SeoItem.plain(hero.name()
-                + " counters and synergies, curated by Overlab: " + relations.stream()
+        add(sections, hero.name() + " counters at a glance", List.of(SeoItem.plain(relationsTitle(hero)
+                + ", curated by Overlab: " + relations.stream()
                 .map(section -> section.heading() + " (" + section.items().size() + ")")
                 .collect(Collectors.joining("; ")) + ".")));
         sections.addAll(relations);
@@ -205,7 +220,7 @@ public class SeoContentBuilder {
             return sections;
         }
         add(sections, "More about " + hero.name(), List.of(
-                SeoItem.link(hero.name() + " counters and synergies", "/heroes/" + hero.slug() + "/counters"),
+                SeoItem.link(relationsTitle(hero), "/heroes/" + hero.slug() + "/counters"),
                 SeoItem.link(hero.name() + " stats, perks and best maps", "/heroes/" + hero.slug())));
         return sections;
     }
