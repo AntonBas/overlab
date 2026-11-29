@@ -8,26 +8,37 @@ describe("hero seo copy", () => {
     );
   });
 
-  it("adds only whole sentences of the hero description", () => {
-    const lead = heroPageDescription("Ana", null);
+  it("tells about the hero with whole sentences only", () => {
+    const sentence =
+      "A long-range healer who snipes with a [[ana/biotic-rifle]] from a safe distance.";
 
     expect(
-      heroPageDescription(
-        "Ana",
-        "Uses [[ana/sleep-dart]]. " + "word ".repeat(40),
-      ),
+      heroPageDescription("Ana", `${sentence} ${"word ".repeat(40)}`),
     ).toBe(
-      lead.replace(" Numbers from Blizzard public data.", "") +
-        " Uses Sleep Dart.",
+      "Ana Overwatch guide. A long-range healer who snipes with a Biotic Rifle from a safe distance.",
     );
-    expect(lead.endsWith("Numbers from Blizzard public data.")).toBe(true);
-    expect(lead).not.toContain("…");
   });
 
-  it("keeps descriptions within the search snippet length", () => {
-    const description = heroPageDescription("Ana", "word ".repeat(100));
+  it("uses the real ability name when it is known", () => {
+    expect(
+      heroPageDescription(
+        "Ashe",
+        "A sharpshooter who calls in [[ashe/bob]] to push the enemy team out of position.",
+        new Map([["ashe/bob", "B.O.B."]]),
+      ),
+    ).toBe(
+      "Ashe Overwatch guide. A sharpshooter who calls in B.O.B. to push the enemy team out of position.",
+    );
+  });
 
-    expect(description.length).toBeLessThanOrEqual(160);
-    expect(description).toContain("Ana Overwatch stats");
+  it("falls back to the statistics sentence when nothing about the hero fits", () => {
+    for (const text of [null, "Short.", "word ".repeat(100)]) {
+      const description = heroPageDescription("Ana", text);
+
+      expect(description).toBe(
+        "Ana Overwatch stats: win, pick and ban rates, perks, counters and best maps. Numbers from Blizzard public data.",
+      );
+      expect(description.length).toBeLessThanOrEqual(160);
+    }
   });
 });

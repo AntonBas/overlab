@@ -76,14 +76,14 @@ class SeoPageResolverTest {
         when(heroService.findAll()).thenReturn(List.of(
                 hero("ana", "Ana", "Heals allies and counters [[hero/reinhardt]].")));
         when(contentBuilder.named("Heals allies and counters [[hero/reinhardt]]."))
-                .thenReturn("Heals allies and counters Reinhardt.");
+                .thenReturn("Heals allies from far away, protects the team and counters Reinhardt with sleep.");
 
         SeoPage page = resolver.resolve("/heroes/ana").orElseThrow();
 
         assertThat(page.title()).isEqualTo("Ana stats, perks, counters and best maps");
         assertThat(page.heading()).isEqualTo("Ana");
-        assertThat(page.description()).startsWith("Ana Overwatch stats: win, pick and ban rates, perks, counters")
-                .endsWith("best maps. Heals allies and counters Reinhardt.");
+        assertThat(page.description()).isEqualTo(
+                "Ana Overwatch guide. Heals allies from far away, protects the team and counters Reinhardt with sleep.");
         assertThat(page.structuredData().getFirst()).contains("BreadcrumbList", "https://example.com/heroes");
     }
 

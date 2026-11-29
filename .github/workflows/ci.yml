@@ -129,6 +129,10 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$base/heroes/ana/?x=1")" = "301 $base/heroes/ana?x=1"
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/heroes/")" != "301"
           test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$base/maps/route-66/ana")" = "301 $base/heroes/ana"
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$base/index.html")" = "301 $base/"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/")" = "200"
+          curl -fsSI "$base/favicon.svg" | grep -qi '^cache-control: public, max-age=86400'
+          curl -fsS -D - -o /dev/null "$base/sitemap.xml" | grep -qi '^cache-control: public, max-age=3600'
           tab=$(curl -s -A "Googlebot/2.1" "$base/heroes/ana/counters/synergies")
           if echo "$tab" | grep -q 'id="root"'; then exit 1; fi
           curl -fsS -A "Googlebot/2.1" "$base/" | grep -q '<h1>Hero statistics</h1>'
