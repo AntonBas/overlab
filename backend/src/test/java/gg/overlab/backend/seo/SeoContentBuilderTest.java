@@ -20,6 +20,7 @@ import gg.overlab.backend.hero.category.CategoryMatchupType;
 import gg.overlab.backend.hero.category.HeroCategoryService;
 import gg.overlab.backend.hero.category.dto.CategoryMatchupDto;
 import gg.overlab.backend.hero.category.dto.HeroCategoriesDto;
+import gg.overlab.backend.hero.category.dto.HeroCategoryDto;
 import gg.overlab.backend.hero.dto.HeroDto;
 import gg.overlab.backend.hero.perk.PerkPosition;
 import gg.overlab.backend.hero.perk.PerkRecommendation;
@@ -98,6 +99,27 @@ class SeoContentBuilderTest {
                 .thenReturn(List.of(new RelatedHeroDto("genji", "Genji", HeroRole.DAMAGE, null, null)));
 
         assertThat(builder.relationsTitle(hero())).isEqualTo("Ana counters and synergies");
+    }
+
+    @Test
+    void buildsRelationPagesForAHeroThatOnlyHasCategoryMatchups() {
+        stubStatistics();
+        stubNoMapStatistics();
+        when(relationService.getCounters("ana")).thenReturn(new HeroCountersDto(List.of(), List.of()));
+        when(categoryService.findAll()).thenReturn(new HeroCategoriesDto(
+                List.of(new HeroCategoryDto("brawl", "Brawlers", null, List.of())),
+                List.of(new CategoryMatchupDto("ana", "brawl", CategoryMatchupType.WORKS_WITH,
+                        "Speeds up [[hero/reinhardt]]"))));
+
+        SeoSection synergies = builder.heroCounterTab(hero(), "synergies").getFirst();
+
+        assertThat(synergies.heading()).isEqualTo("Heroes that work well with Ana");
+        assertThat(synergies.items()).containsExactly(SeoItem.plain("Brawlers: Speeds up reinhardt"));
+        assertThat(builder.heroCounterTab(hero(), "strong-against")).isEmpty();
+        assertThat(builder.heroCounters(hero())).extracting(SeoSection::heading)
+                .contains("Heroes that work well with Ana");
+        assertThat(builder.heroDetails(hero()).getLast().items())
+                .contains(SeoItem.plain("Works well with: Brawlers"));
     }
 
     @Test

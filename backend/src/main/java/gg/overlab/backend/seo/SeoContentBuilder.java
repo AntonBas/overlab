@@ -9,6 +9,9 @@ import gg.overlab.backend.hero.HeroService;
 import gg.overlab.backend.hero.ability.AbilityService;
 import gg.overlab.backend.hero.category.CategoryMatchupType;
 import gg.overlab.backend.hero.category.HeroCategoryService;
+import gg.overlab.backend.hero.category.dto.CategoryMatchupDto;
+import gg.overlab.backend.hero.category.dto.HeroCategoriesDto;
+import gg.overlab.backend.hero.category.dto.HeroCategoryDto;
 import gg.overlab.backend.hero.dto.HeroDto;
 import gg.overlab.backend.hero.perk.PerkRecommendation;
 import gg.overlab.backend.hero.perk.PerkService;
@@ -173,9 +176,10 @@ public class SeoContentBuilder {
     private List<SeoItem> relationSummaryItems(HeroDto hero) {
         HeroCountersDto counters = relationService.getCounters(hero.slug());
         List<SeoItem> items = new ArrayList<>();
-        addNames(items, "Strong against", counters.counters());
-        addNames(items, "Countered by", counters.counteredBy());
-        addNames(items, "Works well with", relationService.getSynergies(hero.slug()));
+        addNames(items, "Strong against", hero, CategoryMatchupType.STRONG_AGAINST, counters.counters());
+        addNames(items, "Countered by", hero, CategoryMatchupType.WEAK_AGAINST, counters.counteredBy());
+        addNames(items, "Works well with", hero, CategoryMatchupType.WORKS_WITH,
+                relationService.getSynergies(hero.slug()));
         if (!items.isEmpty()) {
             items.add(SeoItem.link("All " + relationsTitle(hero) + " with explanations",
                     "/heroes/" + hero.slug() + "/counters"));
@@ -183,11 +187,37 @@ public class SeoContentBuilder {
         return items;
     }
 
-    private void addNames(List<SeoItem> items, String label, List<RelatedHeroDto> heroes) {
-        if (!heroes.isEmpty()) {
-            items.add(SeoItem.plain(label + ": "
-                    + heroes.stream().map(RelatedHeroDto::name).collect(Collectors.joining(", "))));
+    private void addNames(List<SeoItem> items, String label, HeroDto hero, CategoryMatchupType type,
+                          List<RelatedHeroDto> heroes) {
+        List<String> names = new ArrayList<>(categoryMatchups(hero, type).keySet());
+        names.addAll(heroes.stream().map(RelatedHeroDto::name).toList());
+        if (!names.isEmpty()) {
+            items.add(SeoItem.plain(label + ": " + String.join(", ", names)));
         }
+    }
+
+    private Map<String, CategoryMatchupDto> categoryMatchups(HeroDto hero, CategoryMatchupType type) {
+        HeroCategoriesDto categories = categoryService.findAll();
+        Map<String, String> categoryNames = categories.categories().stream()
+                .collect(Collectors.toMap(HeroCategoryDto::slug, HeroCategoryDto::name));
+        Map<String, CategoryMatchupDto> matchups = new LinkedHashMap<>();
+        categories.matchups().stream()
+                .filter(matchup -> matchup.type() == type && matchup.heroSlug().equals(hero.slug())
+                        && categoryNames.containsKey(matchup.categorySlug()))
+                .forEach(matchup -> matchups.put(categoryNames.get(matchup.categorySlug()), matchup));
+        return matchups;
+    }
+
+    private List<SeoItem> relationItems(HeroDto hero, CategoryMatchupType type, List<RelatedHeroDto> heroes) {
+        List<SeoItem> items = new ArrayList<>();
+        categoryMatchups(hero, type).forEach((name, matchup) -> items.add(SeoItem.plain(name + noteSuffix(
+                matchup.note()))));
+        items.addAll(relatedItems(heroes));
+        return items;
+    }
+
+    private static String noteSuffix(String note) {
+        return note == null || note.isBlank() ? "" : ": " + readable(note);
     }
 
     List<SeoSection> heroCounters(HeroDto hero) {
@@ -210,11 +240,14 @@ public class SeoContentBuilder {
         List<SeoSection> sections = new ArrayList<>();
         switch (tab) {
             case "strong-against" -> add(sections, "Heroes " + hero.name() + " is strong against",
-                    relatedItems(relationService.getCounters(hero.slug()).counters()));
+                    relationItems(hero, CategoryMatchupType.STRONG_AGAINST,
+                            relationService.getCounters(hero.slug()).counters()));
             case "struggles-against" -> add(sections, "Heroes that counter " + hero.name(),
-                    relatedItems(relationService.getCounters(hero.slug()).counteredBy()));
+                    relationItems(hero, CategoryMatchupType.WEAK_AGAINST,
+                            relationService.getCounters(hero.slug()).counteredBy()));
             default -> add(sections, "Heroes that work well with " + hero.name(),
-                    relatedItems(relationService.getSynergies(hero.slug())));
+                    relationItems(hero, CategoryMatchupType.WORKS_WITH,
+                            relationService.getSynergies(hero.slug())));
         }
         if (sections.isEmpty()) {
             return sections;
@@ -238,10 +271,12 @@ public class SeoContentBuilder {
     private List<SeoSection> relationSections(HeroDto hero) {
         List<SeoSection> sections = new ArrayList<>();
         HeroCountersDto counters = relationService.getCounters(hero.slug());
-        add(sections, "Heroes " + hero.name() + " is strong against", relatedItems(counters.counters()));
-        add(sections, "Heroes that counter " + hero.name(), relatedItems(counters.counteredBy()));
+        add(sections, "Heroes " + hero.name() + " is strong against",
+                relationItems(hero, CategoryMatchupType.STRONG_AGAINST, counters.counters()));
+        add(sections, "Heroes that counter " + hero.name(),
+                relationItems(hero, CategoryMatchupType.WEAK_AGAINST, counters.counteredBy()));
         add(sections, "Heroes that work well with " + hero.name(),
-                relatedItems(relationService.getSynergies(hero.slug())));
+                relationItems(hero, CategoryMatchupType.WORKS_WITH, relationService.getSynergies(hero.slug())));
         return sections;
     }
 
@@ -383,8 +418,7 @@ public class SeoContentBuilder {
 
     private List<SeoItem> relatedItems(List<RelatedHeroDto> heroes) {
         return heroes.stream()
-                .map(hero -> SeoItem.link(hero.name() + (hero.note() == null || hero.note().isBlank() ? ""
-                        : ": " + readable(hero.note())), "/heroes/" + hero.slug()))
+                .map(hero -> SeoItem.link(hero.name() + noteSuffix(hero.note()), "/heroes/" + hero.slug()))
                 .toList();
     }
 
