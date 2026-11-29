@@ -13,7 +13,7 @@ function addMeta(attribute: "name" | "property", key: string, content: string) {
 describe("plainDescription", () => {
   it("turns hero links into readable names", () => {
     expect(plainDescription("Pairs with [[hero/dva]] and [[hero/lucio]]")).toBe(
-      "Pairs with dva and lucio",
+      "Pairs with Dva and Lucio",
     );
   });
 

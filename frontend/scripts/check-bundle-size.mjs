@@ -5,7 +5,8 @@ import { gzipSync } from "node:zlib";
 const ASSETS_DIRECTORY = "dist/assets";
 const ENTRY_BUDGET_KB = 125;
 const CHUNK_BUDGET_KB = 30;
-const CHUNK_BUDGETS_KB = { vendor: 80, shared: 50 };
+const CHUNK_BUDGETS_KB = { vendor: 80, shared: 50, sentryClient: 45 };
+const LAZY_ONLY_CHUNKS = ["sentryClient"];
 
 const failures = [];
 
@@ -32,6 +33,14 @@ for (const file of readdirSync(ASSETS_DIRECTORY)) {
   );
   if (gzippedKb > budget) {
     failures.push(file);
+  }
+}
+
+const startupPage = readFileSync("dist/index.html", "utf8");
+for (const chunk of LAZY_ONLY_CHUNKS) {
+  if (startupPage.includes(`assets/${chunk}-`)) {
+    console.log(`OVER ${chunk} is loaded on startup, it must stay lazy`);
+    failures.push(chunk);
   }
 }
 

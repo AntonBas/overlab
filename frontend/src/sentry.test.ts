@@ -4,6 +4,7 @@ const sentry = vi.hoisted(() => ({
   init: vi.fn(),
   close: vi.fn(() => Promise.resolve(true)),
   isInitialized: vi.fn(() => false),
+  captureException: vi.fn(),
 }));
 
 vi.mock("@sentry/react", () => sentry);
@@ -12,6 +13,7 @@ describe("sentry", () => {
   beforeEach(() => {
     sentry.init.mockClear();
     sentry.close.mockClear();
+    sentry.captureException.mockClear();
     sentry.isInitialized.mockReset();
     sentry.isInitialized.mockReturnValue(false);
     vi.resetModules();
@@ -59,6 +61,28 @@ describe("sentry", () => {
     await stopErrorReporting();
 
     expect(sentry.close).toHaveBeenCalled();
+  });
+
+  it("drops errors until the visitor has allowed reporting", async () => {
+    vi.stubEnv("VITE_SENTRY_DSN", "https://key@sentry.example/1");
+    const { reportError } = await import("./sentry");
+
+    await reportError(new Error("boom"));
+
+    expect(sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it("reports errors once reporting has started", async () => {
+    vi.stubEnv("VITE_SENTRY_DSN", "https://key@sentry.example/1");
+    const { reportError, startErrorReporting } = await import("./sentry");
+    const error = new Error("boom");
+    void startErrorReporting();
+
+    await reportError(error, "at Broken");
+
+    expect(sentry.captureException).toHaveBeenCalledWith(error, {
+      extra: { componentStack: "at Broken" },
+    });
   });
 
   it("stays disabled without a dsn", async () => {

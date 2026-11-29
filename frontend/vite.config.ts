@@ -26,6 +26,9 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks(id: string) {
+          if (id.includes("node_modules/@sentry")) {
+            return undefined;
+          }
           if (id.includes("node_modules/axios")) {
             return "axios";
           }

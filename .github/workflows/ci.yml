@@ -49,6 +49,8 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+        env:
+          VITE_SENTRY_DSN: https://public@o0.ingest.de.sentry.io/0
       - run: npm run size
 
   docker:

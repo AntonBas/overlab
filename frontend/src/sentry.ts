@@ -1,13 +1,15 @@
 const dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN;
 
 let pending: Promise<void> = Promise.resolve();
+let client: typeof import("./sentryClient") | null = null;
 
 export function startErrorReporting(): Promise<void> {
   if (!dsn) {
     return Promise.resolve();
   }
   pending = pending.then(async () => {
-    const Sentry = await import("@sentry/react");
+    const Sentry = await import("./sentryClient");
+    client = Sentry;
     if (Sentry.isInitialized()) {
       return;
     }
@@ -24,10 +26,19 @@ export function stopErrorReporting(): Promise<void> {
     return Promise.resolve();
   }
   pending = pending.then(async () => {
-    const Sentry = await import("@sentry/react");
+    const Sentry = await import("./sentryClient");
     if (Sentry.isInitialized()) {
       await Sentry.close();
     }
   });
   return pending;
+}
+
+export function reportError(
+  error: Error,
+  componentStack?: string | null,
+): Promise<void> {
+  return pending.then(() => {
+    client?.captureException(error, { extra: { componentStack } });
+  });
 }
