@@ -72,9 +72,15 @@ export function HeroPage() {
   const abilities = useFetch(() => fetchHeroAbilities(slug), [slug]);
   const guides = useFetch(() => fetchGuides({ hero: slug }), [slug]);
   usePageTitle(hero.data ? heroPageTitle(hero.data.name) : null);
+  const abilityNames = new Map(
+    (abilities.data ?? []).map((ability) => [
+      `${slug}/${ability.slug}`,
+      ability.name,
+    ]),
+  );
   usePageDescription(
     hero.data
-      ? heroPageDescription(hero.data.name, hero.data.description)
+      ? heroPageDescription(hero.data.name, hero.data.description, abilityNames)
       : null,
   );
   useStructuredData(

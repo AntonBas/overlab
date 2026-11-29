@@ -20,9 +20,15 @@ function titleCase(slug: string): string {
     .join(" ");
 }
 
-export function readableText(text: string | null | undefined): string {
+export function readableText(
+  text: string | null | undefined,
+  names?: ReadonlyMap<string, string>,
+): string {
   return (text ?? "")
-    .replace(/\[\[[^\]/]+\/([^\]]+)\]\]/g, (_, slug: string) => titleCase(slug))
+    .replace(
+      /\[\[([^\]/]+\/([^\]]+))\]\]/g,
+      (_, key: string, slug: string) => names?.get(key) ?? titleCase(slug),
+    )
     .replace(/\s+/g, " ")
     .trim();
 }

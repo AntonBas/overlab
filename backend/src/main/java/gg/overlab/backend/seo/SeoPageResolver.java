@@ -18,6 +18,7 @@ public class SeoPageResolver {
 
     static final String SITE_NAME = StaticSeoPage.SITE_NAME;
 
+    private static final int MIN_DESCRIPTION_LENGTH = 90;
     private static final int MAX_DESCRIPTION_LENGTH = 160;
     private static final Pattern SENTENCE_BREAK = Pattern.compile("(?<=[.!?])\\s+");
     private static final String DATA_SOURCE_SENTENCE = " Numbers from Blizzard public data.";
@@ -109,9 +110,7 @@ public class SeoPageResolver {
     private Optional<SeoPage> heroPage(String slug) {
         return heroService.findAll().stream().filter(hero -> hero.slug().equals(slug)).findFirst().map(hero -> {
             String path = "/heroes/" + hero.slug();
-            String lead = hero.name() + " Overwatch stats: win, pick and ban rates, perks, counters"
-                    + " and best maps.";
-            String description = withWholeSentences(lead, contentBuilder.named(hero.description()));
+            String description = heroDescription(hero.name(), contentBuilder.named(hero.description()));
             return new SeoPage(path, hero.name() + " stats, perks, counters and best maps", description,
                     "website", hero.name(),
                     List.of(breadcrumbs(path, hero.name(), "/heroes", "Heroes")), contentBuilder.heroDetails(hero),
@@ -267,18 +266,17 @@ public class SeoPageResolver {
                                 List.of(SeoItem.plain(SeoContentBuilder.readable(guide.description()))))));
     }
 
-    private String withWholeSentences(String lead, String detail) {
-        StringBuilder description = new StringBuilder(lead);
+    private String heroDescription(String name, String detail) {
+        StringBuilder description = new StringBuilder(name + " Overwatch guide.");
         for (String sentence : SENTENCE_BREAK.split(detail == null ? "" : detail)) {
             if (sentence.isBlank() || description.length() + sentence.length() + 1 > MAX_DESCRIPTION_LENGTH) {
                 break;
             }
             description.append(' ').append(sentence);
         }
-        if (description.length() == lead.length()) {
-            description.append(DATA_SOURCE_SENTENCE);
-        }
-        return description.toString();
+        return description.length() >= MIN_DESCRIPTION_LENGTH ? description.toString()
+                : name + " Overwatch stats: win, pick and ban rates, perks, counters and best maps."
+                        + DATA_SOURCE_SENTENCE;
     }
 
     String plain(String text) {
