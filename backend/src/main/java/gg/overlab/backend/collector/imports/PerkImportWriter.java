@@ -13,15 +13,18 @@ import gg.overlab.backend.media.MediaFolder;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class PerkImportWriter {
@@ -49,15 +52,18 @@ public class PerkImportWriter {
         Hero hero = heroRepository.findBySlug(heroSlug)
                 .orElseThrow(() -> new EntityNotFoundException("Hero", heroSlug));
         boolean heroHadPerks = perkRepository.existsByHeroId(hero.getId());
+        int removed = removeStaleImportedPerks(hero, parsedPerks);
         int created = 0;
         int updated = 0;
-        for (ParsedPerk parsed : parsedPerks) {
+        for (ParsedPerk parsed : existingFirst(hero, parsedPerks)) {
             Perk perk = perkRepository.findByHeroIdAndNameIgnoreCase(hero.getId(), parsed.name()).orElse(null);
             boolean isNew = perk == null;
             boolean changed = false;
             if (isNew) {
                 Optional<PerkPosition> position = freePosition(hero, parsed);
                 if (position.isEmpty()) {
+                    log.warn("Perk {} of {} was not imported: both {} positions are taken", parsed.name(), heroSlug,
+                            parsed.slot());
                     continue;
                 }
                 perk = newPerk(hero, parsed, position.get(), heroHadPerks);
@@ -82,8 +88,13 @@ public class PerkImportWriter {
                 updated++;
             }
         }
-        int removed = removeStaleImportedPerks(hero, parsedPerks);
         return new ImportCounts(created, updated, removed);
+    }
+
+    private List<ParsedPerk> existingFirst(Hero hero, List<ParsedPerk> parsedPerks) {
+        Map<Boolean, List<ParsedPerk>> byPresence = parsedPerks.stream().collect(Collectors.partitioningBy(
+                parsed -> perkRepository.existsByHeroIdAndNameIgnoreCase(hero.getId(), parsed.name())));
+        return Stream.concat(byPresence.get(true).stream(), byPresence.get(false).stream()).toList();
     }
 
     private Optional<PerkPosition> freePosition(Hero hero, ParsedPerk parsed) {
@@ -147,6 +158,7 @@ public class PerkImportWriter {
                 .toList();
         stale.forEach(perk -> imageStore.remove(perk.getIconUrl()));
         perkRepository.deleteAll(stale);
+        perkRepository.flush();
         return stale.size();
     }
 
