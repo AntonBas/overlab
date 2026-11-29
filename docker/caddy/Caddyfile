@@ -30,6 +30,9 @@
 	}
 	redir @heroOnMap /heroes/{re.heroOnMap.1} permanent
 
+	@indexFile path /index.html
+	redir @indexFile / permanent
+
 	@legacyPatches path /patches /patches/*
 	redir @legacyPatches /changes permanent
 
@@ -57,7 +60,11 @@
 	@sitemap path /sitemap.xml
 	handle @sitemap {
 		rewrite * /api/sitemap.xml
-		reverse_proxy backend:8080
+		reverse_proxy backend:8080 {
+			header_down Cache-Control "public, max-age=3600"
+			header_down -Pragma
+			header_down -Expires
+		}
 	}
 
 	@robots path /robots.txt
@@ -183,7 +190,10 @@
 	}
 	header @missingAsset Cache-Control "no-store"
 
-	@appShell not path /assets/* /api/* /media/* /oauth2/* /login/oauth2/* /sitemap.xml /robots.txt
+	@brandImages path /favicon.svg /og-image.png /email-logo.png
+	header @brandImages Cache-Control "public, max-age=86400"
+
+	@appShell not path /assets/* /api/* /media/* /oauth2/* /login/oauth2/* /sitemap.xml /robots.txt /favicon.svg /og-image.png /email-logo.png
 	header @appShell Cache-Control "no-cache"
 	header @appShell Vary User-Agent
 
