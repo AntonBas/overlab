@@ -255,6 +255,43 @@ class PerkImportWriterIntegrationTest {
     }
 
     @Test
+    void importsAReplacementPerkInTheSameRunThatRemovesTheOldOne() {
+        Perk replaced = importedPerk("Replaced", "Text");
+        replaced.setPosition(PerkPosition.RIGHT);
+        replaced.setRecommendation(PerkRecommendation.OPTIONAL);
+        perkRepository.saveAndFlush(replaced);
+        importedPerk("Kept", "Text");
+
+        ImportCounts counts = writer.write("import-test", List.of(
+                parsed(PerkSlot.MINOR, "Kept", "Text"),
+                new ParsedPerk(PerkSlot.MINOR, PerkPosition.RIGHT, "Replacement", "Fresh", null)),
+                url -> Optional.empty());
+
+        assertThat(counts).isEqualTo(new ImportCounts(1, 0, 1));
+        assertThat(perkRepository.findById(replaced.getId())).isEmpty();
+        assertThat(perkRepository.findByHeroIdAndNameIgnoreCase(hero.getId(), "Replacement").orElseThrow()
+                .getPosition()).isEqualTo(PerkPosition.RIGHT);
+    }
+
+    @Test
+    void movesExistingPerksBeforePlacingNewOnes() {
+        Perk moving = importedPerk("Moving", "Text");
+        moving.setPosition(PerkPosition.RIGHT);
+        perkRepository.saveAndFlush(moving);
+        Perk staying = importedPerk("Staying", "Text");
+
+        ImportCounts counts = writer.write("import-test", List.of(
+                parsed(PerkSlot.MINOR, "Newcomer", "Fresh"),
+                parsed(PerkSlot.MAJOR, "Moving", "Text"),
+                parsed(PerkSlot.MINOR, "Staying", "Text")), url -> Optional.empty());
+
+        assertThat(counts).isEqualTo(new ImportCounts(1, 1, 0));
+        assertThat(perkRepository.findById(moving.getId()).orElseThrow().getSlot()).isEqualTo(PerkSlot.MAJOR);
+        assertThat(perkRepository.findById(staying.getId())).isPresent();
+        assertThat(perkRepository.findByHeroIdAndNameIgnoreCase(hero.getId(), "Newcomer")).isPresent();
+    }
+
+    @Test
     void skipsANewPerkWhenBothPositionsOfTheSlotAreTaken() {
         importedPerk("Left", "Text");
         Perk right = new Perk();

@@ -148,6 +148,7 @@ public class AuthService {
         user.setEmail(newEmail);
         user.setPendingEmail(null);
         user.setEmailVerified(true);
+        tokenService.revokeAccountAccess(user);
         auditService.logUserEvent(AuditAction.UPDATE, user.getId(), user.getRole().name());
     }
 
@@ -184,7 +185,8 @@ public class AuthService {
         User user = tokenService.consume(rawToken, UserTokenType.PASSWORD_RESET);
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setEmailVerified(true);
-        tokenService.revokeAll(user, UserTokenType.REFRESH);
+        user.setPendingEmail(null);
+        tokenService.revokeAccountAccess(user);
         auditService.logUserEvent(AuditAction.PASSWORD_CHANGE, user.getId(), user.getRole().name());
     }
 

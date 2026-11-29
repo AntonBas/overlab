@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -94,6 +95,63 @@ class AccountIntegrationTest {
         assertThat(changed.getPendingEmail()).isNull();
         mockMvc.perform(json(post("/api/auth/verify-email"), "{\"token\":\"" + token + "\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void passwordChangeCancelsAPendingEmailChange() throws Exception {
+        String change = pendingEmailChange();
+
+        mockMvc.perform(json(post("/api/me/password"),
+                        "{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"brand-new-password\"}")
+                        .cookie(userCookie))
+                .andExpect(status().isOk());
+
+        assertEmailChangeIsCancelled(change);
+    }
+
+    @Test
+    void passwordResetCancelsAPendingEmailChangeAndOtherResetLinks() throws Exception {
+        String change = pendingEmailChange();
+        String reset = userTokenService.issue(user, UserTokenType.PASSWORD_RESET, Duration.ofHours(1));
+        String otherReset = userTokenService.issue(user, UserTokenType.PASSWORD_RESET, Duration.ofHours(1));
+
+        mockMvc.perform(resetPassword(reset)).andExpect(status().isNoContent());
+
+        assertEmailChangeIsCancelled(change);
+        mockMvc.perform(resetPassword(otherReset)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void emailChangeInvalidatesLinksAndSessionsOfTheOldAddress() throws Exception {
+        String change = pendingEmailChange();
+        String reset = userTokenService.issue(user, UserTokenType.PASSWORD_RESET, Duration.ofHours(1));
+        String refresh = userTokenService.issue(user, UserTokenType.REFRESH, Duration.ofHours(1));
+
+        mockMvc.perform(json(post("/api/auth/verify-email"), "{\"token\":\"" + change + "\"}"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(resetPassword(reset)).andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("refresh_token", refresh)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String pendingEmailChange() {
+        user.setPendingEmail(OTHER_EMAIL);
+        user = userRepository.saveAndFlush(user);
+        return userTokenService.issue(user, UserTokenType.EMAIL_CHANGE, Duration.ofHours(1));
+    }
+
+    private void assertEmailChangeIsCancelled(String change) throws Exception {
+        mockMvc.perform(json(post("/api/auth/verify-email"), "{\"token\":\"" + change + "\"}"))
+                .andExpect(status().isBadRequest());
+        User reloaded = userRepository.findById(user.getId()).orElseThrow();
+        assertThat(reloaded.getEmail()).isEqualTo(EMAIL);
+        assertThat(reloaded.getPendingEmail()).isNull();
+    }
+
+    private RequestBuilder resetPassword(String token) {
+        return json(post("/api/auth/reset-password"),
+                "{\"token\":\"" + token + "\",\"password\":\"brand-new-password\"}");
     }
 
     @Test

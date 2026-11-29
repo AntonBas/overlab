@@ -37,4 +37,22 @@ describe("useSegmentedIndicator", () => {
 
     expect(getByTestId("toggle")).not.toHaveClass("segmented--slide");
   });
+
+  it("stops touching a wrapped control once it is settled", async () => {
+    const { getByTestId } = render(<Toggle wrap />);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    let mutations = 0;
+    const observer = new MutationObserver((records) => {
+      mutations += records.length;
+    });
+    observer.observe(getByTestId("toggle"), {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    observer.disconnect();
+
+    expect(mutations).toBe(0);
+  });
 });

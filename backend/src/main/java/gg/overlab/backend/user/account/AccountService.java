@@ -61,7 +61,8 @@ public class AccountService {
         User user = loadLocal(userId);
         requirePassword(user, request.currentPassword());
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
-        tokenService.revokeAll(user, UserTokenType.REFRESH);
+        user.setPendingEmail(null);
+        tokenService.revokeAccountAccess(user);
         auditService.logUserEvent(AuditAction.PASSWORD_CHANGE, user.getId(), user.getRole().name());
         return user;
     }

@@ -4,6 +4,7 @@ import gg.overlab.backend.collector.run.CollectorRun;
 import gg.overlab.backend.collector.run.CollectorRunRepository;
 import gg.overlab.backend.collector.run.CollectorRunStatus;
 import gg.overlab.backend.collector.run.CollectorTrigger;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class JobChain {
+
+    private static final Duration MAX_SCHEDULE_DRIFT = Duration.ofHours(6);
 
     private final CollectorProperties properties;
     private final CollectorRunRepository runRepository;
@@ -33,14 +36,20 @@ public class JobChain {
         if (job.minInterval() == null) {
             return true;
         }
+        Duration requiredGap = job.minInterval().minus(scheduleDrift(job.minInterval()));
         boolean elapsed = runRepository
                 .findFirstByJobNameAndStatusOrderByFinishedAtDesc(job.name(), CollectorRunStatus.SUCCESS)
                 .map(CollectorRun::getFinishedAt)
-                .map(finishedAt -> !finishedAt.plus(job.minInterval()).isAfter(Instant.now()))
+                .map(finishedAt -> !finishedAt.plus(requiredGap).isAfter(Instant.now()))
                 .orElse(true);
         if (!elapsed) {
             log.info("Collector job '{}' skipped: it ran less than {} ago", job.name(), job.minInterval());
         }
         return elapsed;
+    }
+
+    private static Duration scheduleDrift(Duration interval) {
+        Duration quarter = interval.dividedBy(4);
+        return quarter.compareTo(MAX_SCHEDULE_DRIFT) < 0 ? quarter : MAX_SCHEDULE_DRIFT;
     }
 }

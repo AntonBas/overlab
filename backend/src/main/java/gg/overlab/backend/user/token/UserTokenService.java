@@ -29,6 +29,8 @@ public class UserTokenService {
 
     private static final int TOKEN_BYTES = 32;
     private static final Duration REUSE_GRACE = Duration.ofSeconds(30);
+    private static final List<UserTokenType> ACCOUNT_ACCESS_TYPES = List.of(UserTokenType.REFRESH,
+            UserTokenType.PASSWORD_RESET, UserTokenType.EMAIL_CHANGE, UserTokenType.ACCOUNT_DELETION);
 
     private final UserTokenRepository tokenRepository;
     private final ScheduledJobLock jobLock;
@@ -98,6 +100,15 @@ public class UserTokenService {
     @Transactional
     public void revokeAll(User user, UserTokenType type) {
         tokenRepository.deleteAllByUserAndType(user.getId(), type);
+    }
+
+    /**
+     * Revokes every token that can sign in as the user or change the account: sessions and pending password reset,
+     * email change and deletion links.
+     */
+    @Transactional
+    public void revokeAccountAccess(User user) {
+        ACCOUNT_ACCESS_TYPES.forEach(type -> tokenRepository.deleteAllByUserAndType(user.getId(), type));
     }
 
     @Scheduled(cron = "0 15 3 * * *")

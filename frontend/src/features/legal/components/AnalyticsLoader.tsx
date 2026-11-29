@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { redactTokens } from "../../../utils/redactTokens";
 import { getConsent } from "../consent/consentStore";
 import { isExcludedFromAnalytics } from "../consent/analyticsExclusion";
 import { useConsent } from "../consent/useConsent";
@@ -10,6 +11,15 @@ const BEFORE_SEND_HANDLER = "overlabBeforeAnalyticsSend";
 
 interface AnalyticsPayload {
   url?: string;
+  referrer?: string;
+}
+
+function withoutTokens(payload: AnalyticsPayload): AnalyticsPayload {
+  return {
+    ...payload,
+    url: payload.url && redactTokens(payload.url),
+    referrer: payload.referrer && redactTokens(payload.referrer),
+  };
 }
 
 declare global {
@@ -30,7 +40,7 @@ export function AnalyticsLoader() {
     }
     window.overlabBeforeAnalyticsSend = (_type, payload) =>
       getConsent().analytics && !isExcludedFromAnalytics(payload.url)
-        ? payload
+        ? withoutTokens(payload)
         : null;
     const script = document.createElement("script");
     script.defer = true;

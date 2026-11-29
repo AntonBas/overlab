@@ -58,6 +58,22 @@ class JobChainTest {
     }
 
     @Test
+    void startsOnTheScheduledDayEvenWhenThePreviousRunFinishedALittleLater() {
+        lastSuccess(Instant.now().minus(Duration.ofDays(2)).plus(Duration.ofMinutes(30)));
+
+        assertThat(chain.dependentsToRun(parent, run(CollectorTrigger.SCHEDULED, CollectorRunStatus.SUCCESS, 10)))
+                .containsExactly(child);
+    }
+
+    @Test
+    void doesNotStartADayEarly() {
+        lastSuccess(Instant.now().minus(Duration.ofDays(1)).minus(Duration.ofHours(1)));
+
+        assertThat(chain.dependentsToRun(parent, run(CollectorTrigger.SCHEDULED, CollectorRunStatus.SUCCESS, 10)))
+                .isEmpty();
+    }
+
+    @Test
     void startsWhenTheDependentNeverSucceededBefore() {
         when(runRepository.findFirstByJobNameAndStatusOrderByFinishedAtDesc(any(), any()))
                 .thenReturn(Optional.empty());
