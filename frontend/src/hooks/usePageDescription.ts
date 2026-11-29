@@ -13,13 +13,22 @@ function setMeta(selector: string, content: string | null) {
   }
 }
 
-export function plainDescription(text: string | null | undefined): string {
-  const readable = (text ?? "")
-    .replace(/\[\[[^\]/]+\/([^\]]+)\]\]/g, (_, slug: string) =>
-      slug.replace(/-/g, " "),
-    )
+function titleCase(slug: string): string {
+  return slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export function readableText(text: string | null | undefined): string {
+  return (text ?? "")
+    .replace(/\[\[[^\]/]+\/([^\]]+)\]\]/g, (_, slug: string) => titleCase(slug))
     .replace(/\s+/g, " ")
     .trim();
+}
+
+export function plainDescription(text: string | null | undefined): string {
+  const readable = readableText(text);
   return readable.length > MAX_LENGTH
     ? `${readable.slice(0, MAX_LENGTH - 1).trimEnd()}…`
     : readable;

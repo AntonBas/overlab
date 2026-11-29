@@ -114,7 +114,7 @@ class SeoContentBuilderTest {
         SeoSection synergies = builder.heroCounterTab(hero(), "synergies").getFirst();
 
         assertThat(synergies.heading()).isEqualTo("Heroes that work well with Ana");
-        assertThat(synergies.items()).containsExactly(SeoItem.plain("Brawlers: Speeds up reinhardt"));
+        assertThat(synergies.items()).containsExactly(SeoItem.plain("Brawlers: Speeds up Reinhardt"));
         assertThat(builder.heroCounterTab(hero(), "strong-against")).isEmpty();
         assertThat(builder.heroCounters(hero())).extracting(SeoSection::heading)
                 .contains("Heroes that work well with Ana");
@@ -152,8 +152,8 @@ class SeoContentBuilderTest {
         assertThat(sections).extracting(SeoSection::heading).containsExactly("Strengths", "Weaknesses", "Abilities",
                 "Ana perks", "Ana counters");
         assertThat(sections.get(0).items()).extracting(SeoItem::text)
-                .containsExactly("Heals from range", "Strong against doomfist");
-        assertThat(sections.get(2).items().getFirst().text()).isEqualTo("Sleep Dart: Puts an reinhardt to sleep");
+                .containsExactly("Heals from range", "Strong against Doomfist");
+        assertThat(sections.get(2).items().getFirst().text()).isEqualTo("Sleep Dart: Puts an Reinhardt to sleep");
         assertThat(sections.get(3).items()).containsExactly(
                 SeoItem.plain("Minor perks: Sharp Eye (Recommended)."),
                 SeoItem.link("All Ana perks with descriptions", "/heroes/ana/perks"));
@@ -356,8 +356,26 @@ class SeoContentBuilderTest {
     }
 
     @Test
+    void usesTheRealAbilityNameForLinkMarkup() {
+        when(abilityService.findAll()).thenReturn(List.of(new AbilityDto("ana", "Ana", null, "coach-gun",
+                "Coach Gun (B.O.B.)", "d", null, AbilityControl.SECONDARY_FIRE, false)));
+
+        assertThat(builder.named("Uses [[ana/coach-gun]] and [[ana/sleep-dart]]"))
+                .isEqualTo("Uses Coach Gun (B.O.B.) and Sleep Dart");
+        assertThat(builder.named(null)).isEmpty();
+    }
+
+    @Test
+    void writesTheMapModeAsAWordOnTheMapPage() {
+        stubNoStatistics();
+
+        assertThat(builder.mapDetails(new MapDto("x", "X", MapMode.ESCORT, null)).getFirst().items())
+                .containsExactly(SeoItem.plain("Escort"));
+    }
+
+    @Test
     void readableTextDropsLinkMarkupAndCollapsesWhitespace() {
-        assertThat(SeoContentBuilder.readable("  a   [[ability/sleep-dart]]\n b ")).isEqualTo("a sleep dart b");
+        assertThat(SeoContentBuilder.readable("  a   [[ability/sleep-dart]]\n b ")).isEqualTo("a Sleep Dart b");
         assertThat(SeoContentBuilder.readable(null)).isEmpty();
     }
 

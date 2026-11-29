@@ -54,6 +54,17 @@ class SeoPageResolverTest {
     }
 
     @Test
+    void neverCutsAHeroDescriptionInTheMiddleOfASentence() {
+        when(heroService.findAll()).thenReturn(List.of(hero("ana", "Ana", "x")));
+        when(contentBuilder.named("x")).thenReturn("A very long sentence " + "word ".repeat(30) + "ends here.");
+
+        SeoPage page = resolver.resolve("/heroes/ana").orElseThrow();
+
+        assertThat(page.description()).endsWith("best maps. Numbers from Blizzard public data.")
+                .doesNotContain("…").hasSizeBetween(90, 160);
+    }
+
+    @Test
     void rejectsUnknownAndServicePaths() {
         assertThat(resolver.resolve("/login")).isEmpty();
         assertThat(resolver.resolve("/admin/users")).isEmpty();
@@ -64,13 +75,15 @@ class SeoPageResolverTest {
     void buildsHeroPageWithPlainDescriptionAndBreadcrumbs() {
         when(heroService.findAll()).thenReturn(List.of(
                 hero("ana", "Ana", "Heals allies and counters [[hero/reinhardt]].")));
+        when(contentBuilder.named("Heals allies and counters [[hero/reinhardt]]."))
+                .thenReturn("Heals allies and counters Reinhardt.");
 
         SeoPage page = resolver.resolve("/heroes/ana").orElseThrow();
 
         assertThat(page.title()).isEqualTo("Ana stats, perks, counters and best maps");
         assertThat(page.heading()).isEqualTo("Ana");
         assertThat(page.description()).startsWith("Ana Overwatch stats: win, pick and ban rates, perks, counters")
-                .contains("Heals allies and counters reinhardt.");
+                .endsWith("best maps. Heals allies and counters Reinhardt.");
         assertThat(page.structuredData().getFirst()).contains("BreadcrumbList", "https://example.com/heroes");
     }
 

@@ -19,6 +19,8 @@ public class SeoPageResolver {
     static final String SITE_NAME = StaticSeoPage.SITE_NAME;
 
     private static final int MAX_DESCRIPTION_LENGTH = 160;
+    private static final Pattern SENTENCE_BREAK = Pattern.compile("(?<=[.!?])\\s+");
+    private static final String DATA_SOURCE_SENTENCE = " Numbers from Blizzard public data.";
     private static final Pattern PAGE_PATH =
             Pattern.compile("^/(heroes|maps|guides)/([A-Za-z0-9-]+)(?:/(perks|counters|maps|guides)"
                     + "(?:/(strong-against|struggles-against|synergies)(?:/[A-Za-z0-9-]+)?)?)?$");
@@ -109,9 +111,8 @@ public class SeoPageResolver {
             String path = "/heroes/" + hero.slug();
             String lead = hero.name() + " Overwatch stats: win, pick and ban rates, perks, counters"
                     + " and best maps.";
-            String detail = hero.description() == null || hero.description().isBlank()
-                    ? lead : lead + " " + hero.description();
-            return new SeoPage(path, hero.name() + " stats, perks, counters and best maps", plain(detail),
+            String description = withWholeSentences(lead, contentBuilder.named(hero.description()));
+            return new SeoPage(path, hero.name() + " stats, perks, counters and best maps", description,
                     "website", hero.name(),
                     List.of(breadcrumbs(path, hero.name(), "/heroes", "Heroes")), contentBuilder.heroDetails(hero),
                     imagePath(hero.portraitUrl()), imagePath(hero.portraitUrl()) != null);
@@ -264,6 +265,20 @@ public class SeoPageResolver {
                 guide.description() == null || guide.description().isBlank() ? List.of()
                         : List.of(new SeoSection("About this guide",
                                 List.of(SeoItem.plain(SeoContentBuilder.readable(guide.description()))))));
+    }
+
+    private String withWholeSentences(String lead, String detail) {
+        StringBuilder description = new StringBuilder(lead);
+        for (String sentence : SENTENCE_BREAK.split(detail == null ? "" : detail)) {
+            if (sentence.isBlank() || description.length() + sentence.length() + 1 > MAX_DESCRIPTION_LENGTH) {
+                break;
+            }
+            description.append(' ').append(sentence);
+        }
+        if (description.length() == lead.length()) {
+            description.append(DATA_SOURCE_SENTENCE);
+        }
+        return description.toString();
     }
 
     String plain(String text) {

@@ -7,6 +7,7 @@ import gg.overlab.backend.guide.dto.GuideDto;
 import gg.overlab.backend.gamemap.MapService;
 import gg.overlab.backend.hero.HeroService;
 import gg.overlab.backend.hero.ability.AbilityService;
+import gg.overlab.backend.hero.ability.dto.AbilityDto;
 import gg.overlab.backend.hero.category.CategoryMatchupType;
 import gg.overlab.backend.hero.category.HeroCategoryService;
 import gg.overlab.backend.hero.category.dto.CategoryMatchupDto;
@@ -39,7 +40,7 @@ public class SeoContentBuilder {
 
     static final int MIN_GUIDES_FOR_LIST = 2;
     private static final int LATEST_GUIDES = 10;
-    private static final Pattern LINK_MARKUP = Pattern.compile("\\[\\[[^\\]/]+/([^\\]]+)]]");
+    private static final Pattern LINK_MARKUP = Pattern.compile("\\[\\[([^\\]/]+/([^\\]]+))]]");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern LIST_MARKER = Pattern.compile("^[-*•\\s]+");
 
@@ -78,9 +79,29 @@ public class SeoContentBuilder {
     }
 
     static String readable(String text) {
+        return readable(text, Map.of());
+    }
+
+    String named(String text) {
+        if (text == null || !LINK_MARKUP.matcher(text).find()) {
+            return readable(text);
+        }
+        return readable(text, abilityService.findAll().stream().collect(Collectors.toMap(
+                ability -> ability.heroSlug() + "/" + ability.slug(), AbilityDto::name, (first, second) -> first)));
+    }
+
+    private static String readable(String text, Map<String, String> names) {
         String withoutLinks = LINK_MARKUP.matcher(text == null ? "" : text)
-                .replaceAll(match -> Matcher.quoteReplacement(match.group(1).replace('-', ' ')));
+                .replaceAll(match -> Matcher.quoteReplacement(
+                        names.getOrDefault(match.group(1), titleCase(match.group(2)))));
         return WHITESPACE.matcher(withoutLinks).replaceAll(" ").trim();
+    }
+
+    private static String titleCase(String slug) {
+        return Arrays.stream(slug.split("-"))
+                .filter(word -> !word.isEmpty())
+                .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))
+                .collect(Collectors.joining(" "));
     }
 
     List<SeoSection> heroList() {
@@ -191,7 +212,7 @@ public class SeoContentBuilder {
         add(sections, "Strengths", lines(hero.strengths()));
         add(sections, "Weaknesses", lines(hero.weaknesses()));
         add(sections, "Abilities", abilityService.findByHero(hero.slug()).stream()
-                .map(ability -> SeoItem.plain(ability.name() + ": " + readable(ability.description()))).toList());
+                .map(ability -> SeoItem.plain(ability.name() + ": " + named(ability.description()))).toList());
         add(sections, hero.name() + " perks", perkSummaryItems(hero));
         add(sections, relationsTitle(hero), relationSummaryItems(hero));
         add(sections, hero.name() + " maps", mapSummaryItems(hero));
@@ -273,8 +294,8 @@ public class SeoContentBuilder {
         return items;
     }
 
-    private static String noteSuffix(String note) {
-        return note == null || note.isBlank() ? "" : ": " + readable(note);
+    private String noteSuffix(String note) {
+        return note == null || note.isBlank() ? "" : ": " + named(note);
     }
 
     List<SeoSection> heroCounters(HeroDto hero) {
@@ -432,7 +453,7 @@ public class SeoContentBuilder {
     List<SeoSection> mapDetails(MapDto map) {
         List<SeoSection> sections = new ArrayList<>();
         if (map.mode() != null) {
-            add(sections, "Game mode", List.of(SeoItem.plain(map.mode().name())));
+            add(sections, "Game mode", List.of(SeoItem.plain(modeLabel(map.mode()))));
         }
         List<SeoSection> rankings = statsContent.mapRankings(map);
         if (rankings.isEmpty()) {
@@ -455,7 +476,7 @@ public class SeoContentBuilder {
             return List.of();
         }
         return Arrays.stream(text.split("\\R"))
-                .map(line -> readable(LIST_MARKER.matcher(line).replaceFirst("")))
+                .map(line -> named(LIST_MARKER.matcher(line).replaceFirst("")))
                 .filter(line -> !line.isEmpty())
                 .map(SeoItem::plain)
                 .toList();
@@ -466,9 +487,9 @@ public class SeoContentBuilder {
         String recommendation = perk.recommendation() == null ? ""
                 : " (" + modeName(perk.recommendation().name()) + ")";
         String description = perk.description() == null || perk.description().isBlank() ? ""
-                : ": " + readable(perk.description());
+                : ": " + named(perk.description());
         String note = perk.recommendationNote() == null || perk.recommendationNote().isBlank() ? ""
-                : " " + readable(perk.recommendationNote());
+                : " " + named(perk.recommendationNote());
         return SeoItem.plain(slot + perk.name() + recommendation + description + note);
     }
 
