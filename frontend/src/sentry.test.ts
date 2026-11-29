@@ -37,10 +37,37 @@ describe("sentry", () => {
 
     await startErrorReporting();
 
-    expect(sentry.init).toHaveBeenCalledWith({
-      dsn: "https://key@sentry.example/1",
-      environment: "test",
+    expect(sentry.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dsn: "https://key@sentry.example/1",
+        environment: "test",
+      }),
+    );
+  });
+
+  it("hides tokens in the addresses it sends", async () => {
+    vi.stubEnv("VITE_SENTRY_DSN", "https://key@sentry.example/1");
+    const { startErrorReporting } = await import("./sentry");
+    await startErrorReporting();
+    const [options] = sentry.init.mock.calls[0] as unknown as [
+      {
+        beforeSend: (event: object) => object;
+        beforeBreadcrumb: (breadcrumb: object) => object;
+      },
+    ];
+
+    const event = options.beforeSend({
+      request: {
+        url: "https://site.test/reset-password?token=secret",
+        headers: { Referer: "https://site.test/verify-email?token=secret" },
+      },
     });
+    const breadcrumb = options.beforeBreadcrumb({
+      category: "navigation",
+      data: { from: "/confirm-deletion?token=secret", to: "/login" },
+    });
+
+    expect(JSON.stringify([event, breadcrumb])).not.toContain("secret");
   });
 
   it("does not start twice", async () => {

@@ -1,3 +1,32 @@
+import type { Breadcrumb, ErrorEvent } from "@sentry/react";
+import { redactTokens } from "./utils/redactTokens";
+
+const BREADCRUMB_ADDRESS_KEYS = ["url", "from", "to"];
+
+function redactEvent(event: ErrorEvent): ErrorEvent {
+  const { request } = event;
+  if (request?.url) {
+    request.url = redactTokens(request.url);
+  }
+  if (request?.headers?.Referer) {
+    request.headers.Referer = redactTokens(request.headers.Referer);
+  }
+  return event;
+}
+
+function redactBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
+  const { data } = breadcrumb;
+  if (data) {
+    for (const key of BREADCRUMB_ADDRESS_KEYS) {
+      const address: unknown = data[key];
+      if (typeof address === "string") {
+        data[key] = redactTokens(address);
+      }
+    }
+  }
+  return breadcrumb;
+}
+
 const dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN;
 
 let pending: Promise<void> = Promise.resolve();
@@ -16,6 +45,8 @@ export function startErrorReporting(): Promise<void> {
     Sentry.init({
       dsn,
       environment: import.meta.env.MODE,
+      beforeSend: redactEvent,
+      beforeBreadcrumb: redactBreadcrumb,
     });
   });
   return pending;
