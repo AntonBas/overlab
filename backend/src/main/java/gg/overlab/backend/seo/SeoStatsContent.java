@@ -79,6 +79,8 @@ public class SeoStatsContent {
                 topMapItems(heroes, HeroStatDto::winRateDelta, true));
         add(sections, "Highest win rate on " + map.name(), topMapItems(heroes, HeroStatDto::winRate, true));
         add(sections, "Weakest picks on " + map.name(), topMapItems(heroes, HeroStatDto::winRateDelta, false));
+        add(sections, "All heroes on " + map.name() + " (" + DATA_SCOPE + ")",
+                competitiveHeroes(map.slug()).stream().map(this::heroRatesItem).toList());
         return sections;
     }
 
@@ -115,20 +117,36 @@ public class SeoStatsContent {
             return List.of();
         }
         PatchDto patch = patches.getFirst();
-        List<HeroChangeDto> heroes;
+        List<HeroChangeDto> allHeroes;
         try {
-            heroes = historyService.compareAroundPatch(filter(StatsFilter.ALL_MAPS), patch.slug()).heroes().stream()
-                    .filter(hero -> hero.winRateChange() != null && hero.pickRateAfter() != null
-                            && hero.pickRateAfter().compareTo(MIN_PICK_RATE) >= 0)
-                    .toList();
+            allHeroes = historyService.compareAroundPatch(filter(StatsFilter.ALL_MAPS), patch.slug()).heroes();
         } catch (EntityNotFoundException exception) {
             return List.of();
         }
+        List<HeroChangeDto> heroes = allHeroes.stream()
+                .filter(hero -> hero.winRateChange() != null && hero.pickRateAfter() != null
+                        && hero.pickRateAfter().compareTo(MIN_PICK_RATE) >= 0)
+                .toList();
         String name = patch.title() == null || patch.title().isBlank() ? "patch " + patch.version() : patch.title();
         List<SeoSection> sections = new ArrayList<>();
         add(sections, "Biggest win rate gains after " + name, changeItems(heroes, true));
         add(sections, "Biggest win rate drops after " + name, changeItems(heroes, false));
+        add(sections, "All hero changes after " + name + " (" + DATA_SCOPE + ")", allHeroes.stream()
+                .sorted(Comparator.comparing(HeroChangeDto::heroName, String.CASE_INSENSITIVE_ORDER))
+                .map(this::fullChangeItem).toList());
         return sections;
+    }
+
+    private SeoItem fullChangeItem(HeroChangeDto hero) {
+        String ban = hero.banRateBefore() == null || hero.banRateAfter() == null ? ""
+                : ", ban rate " + change(hero.banRateBefore(), hero.banRateAfter());
+        return SeoItem.link(hero.heroName() + ": win rate " + change(hero.winRateBefore(), hero.winRateAfter())
+                + ", pick rate " + change(hero.pickRateBefore(), hero.pickRateAfter()) + ban,
+                "/heroes/" + hero.heroSlug());
+    }
+
+    private String change(BigDecimal before, BigDecimal after) {
+        return percent(before) + " to " + percent(after);
     }
 
     private List<SeoItem> changeItems(List<HeroChangeDto> heroes, boolean gains) {
