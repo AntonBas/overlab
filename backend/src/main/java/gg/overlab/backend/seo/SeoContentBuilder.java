@@ -23,6 +23,7 @@ import gg.overlab.backend.hero.relation.dto.RelatedHeroDto;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -123,11 +124,30 @@ public class SeoContentBuilder {
 
     List<SeoSection> perksOverview() {
         List<SeoSection> sections = new ArrayList<>();
-        add(sections, "Perks by hero", heroService.findAll().stream()
-                .filter(hero -> !heroPerks(hero).isEmpty())
-                .map(hero -> SeoItem.link(hero.name() + " perks", "/heroes/" + hero.slug() + "/perks"))
+        add(sections, "Recommended perks by hero", heroService.findAll().stream()
+                .flatMap(hero -> perksOverviewItem(hero).stream())
                 .toList());
-        return sections.isEmpty() ? heroList() : sections;
+        if (sections.isEmpty()) {
+            return heroList();
+        }
+        add(sections, "About this data", List.of(SeoItem.plain(
+                "Perk recommendations are curated by Overlab, not statistics.")));
+        return sections;
+    }
+
+    private Optional<SeoItem> perksOverviewItem(HeroDto hero) {
+        List<PerkDto> perks = perkService.findByHero(hero.slug());
+        if (perks.isEmpty()) {
+            return Optional.empty();
+        }
+        List<String> recommended = recommendedNames(perks);
+        String suffix = recommended.isEmpty() ? "" : ": " + String.join(", ", recommended);
+        return Optional.of(SeoItem.link(hero.name() + " perks" + suffix, "/heroes/" + hero.slug() + "/perks"));
+    }
+
+    private List<String> recommendedNames(List<PerkDto> perks) {
+        return perks.stream()
+                .filter(perk -> perk.recommendation() == PerkRecommendation.RECOMMENDED).map(PerkDto::name).toList();
     }
 
     List<SeoSection> changesOverview() {
@@ -297,8 +317,7 @@ public class SeoContentBuilder {
     private String perkSummary(HeroDto hero, List<PerkDto> perks) {
         long minor = perks.stream().filter(perk -> perk.slot() == PerkSlot.MINOR).count();
         long major = perks.stream().filter(perk -> perk.slot() == PerkSlot.MAJOR).count();
-        List<String> recommended = perks.stream()
-                .filter(perk -> perk.recommendation() == PerkRecommendation.RECOMMENDED).map(PerkDto::name).toList();
+        List<String> recommended = recommendedNames(perks);
         return hero.name() + " has " + perks.size() + " perks: " + minor + " Minor and " + major + " Major."
                 + (recommended.isEmpty() ? "" : " Recommended: " + String.join(", ", recommended) + ".");
     }

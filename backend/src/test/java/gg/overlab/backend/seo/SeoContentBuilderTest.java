@@ -305,6 +305,31 @@ class SeoContentBuilderTest {
     }
 
     @Test
+    void namesTheRecommendedPerksOfEveryHeroOnThePerksPage() {
+        when(heroService.findAll()).thenReturn(List.of(hero()));
+        when(perkService.findByHero("ana")).thenReturn(List.of(
+                new PerkDto(1L, "ana", "Sharp Eye", "Better aim", PerkSlot.MINOR, PerkPosition.LEFT,
+                        PerkRecommendation.RECOMMENDED, null, null, false),
+                new PerkDto(2L, "ana", "Big Dart", "More damage", PerkSlot.MAJOR, PerkPosition.LEFT,
+                        PerkRecommendation.OPTIONAL, null, null, false)));
+
+        List<SeoSection> sections = builder.perksOverview();
+
+        assertThat(sections.getFirst().items())
+                .containsExactly(SeoItem.link("Ana perks: Sharp Eye", "/heroes/ana/perks"));
+        assertThat(sections).extracting(SeoSection::heading)
+                .containsExactly("Recommended perks by hero", "About this data");
+    }
+
+    @Test
+    void fallsBackToTheHeroListOnThePerksPageWithoutPerks() {
+        when(heroService.findAll()).thenReturn(List.of(hero()));
+        when(perkService.findByHero("ana")).thenReturn(List.of());
+
+        assertThat(builder.perksOverview()).extracting(SeoSection::heading).containsExactly("Heroes");
+    }
+
+    @Test
     void readableTextDropsLinkMarkupAndCollapsesWhitespace() {
         assertThat(SeoContentBuilder.readable("  a   [[ability/sleep-dart]]\n b ")).isEqualTo("a sleep dart b");
         assertThat(SeoContentBuilder.readable(null)).isEmpty();
