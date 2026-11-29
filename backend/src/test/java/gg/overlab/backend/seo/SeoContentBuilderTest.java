@@ -143,7 +143,11 @@ class SeoContentBuilderTest {
         when(relationService.getSynergies("ana")).thenReturn(List.of());
         stubNoStatistics();
 
-        List<SeoSection> sections = builder.heroDetails(hero());
+        List<SeoSection> all = builder.heroDetails(hero());
+
+        assertThat(all.getFirst().heading()).isEqualTo("About Ana");
+        assertThat(all.getFirst().items()).containsExactly(SeoItem.plain("d"));
+        List<SeoSection> sections = all.subList(1, all.size());
 
         assertThat(sections).extracting(SeoSection::heading).containsExactly("Strengths", "Weaknesses", "Abilities",
                 "Ana perks", "Ana counters");
@@ -151,7 +155,7 @@ class SeoContentBuilderTest {
                 .containsExactly("Heals from range", "Strong against doomfist");
         assertThat(sections.get(2).items().getFirst().text()).isEqualTo("Sleep Dart: Puts an reinhardt to sleep");
         assertThat(sections.get(3).items()).containsExactly(
-                SeoItem.plain("Ana has 1 perks: 1 Minor and 0 Major. Recommended: Sharp Eye."),
+                SeoItem.plain("Minor perks: Sharp Eye (Recommended)."),
                 SeoItem.link("All Ana perks with descriptions", "/heroes/ana/perks"));
         assertThat(sections.get(4).items()).containsExactly(SeoItem.plain("Strong against: Doomfist"),
                 SeoItem.link("All Ana counters with explanations", "/heroes/ana/counters"));
@@ -186,7 +190,8 @@ class SeoContentBuilderTest {
         when(relationService.getCounters("ana")).thenReturn(new HeroCountersDto(List.of(), List.of()));
         when(relationService.getSynergies("ana")).thenReturn(List.of());
 
-        SeoSection section = builder.heroDetails(hero()).getFirst();
+        SeoSection section = builder.heroDetails(hero()).stream()
+                .filter(candidate -> candidate.heading().equals("Ana statistics")).findFirst().orElseThrow();
 
         assertThat(section.heading()).isEqualTo("Ana statistics");
         assertThat(section.items().getFirst().text()).isEqualTo(
@@ -230,10 +235,13 @@ class SeoContentBuilderTest {
 
         assertThat(sections).extracting(SeoSection::heading).containsExactly("Game mode",
                 "Biggest win rate gain on Route 66", "Highest win rate on Route 66", "Weakest picks on Route 66",
+                "All heroes on Route 66 (Competitive, all ranks, PC, Europe)",
                 "More statistics");
         assertThat(sections.get(1).items()).extracting(SeoItem::path).containsExactly("/heroes/ana", "/heroes/genji");
         assertThat(sections.get(2).items().getFirst().text())
                 .isEqualTo("Genji: 55.6% win rate (+1.6 compared with the hero's average), 18.6% pick rate");
+        assertThat(sections.get(4).items()).extracting(SeoItem::path)
+                .containsExactlyInAnyOrder("/heroes/ana", "/heroes/genji", "/heroes/venture");
     }
 
     @Test
@@ -265,6 +273,10 @@ class SeoContentBuilderTest {
                 .containsExactly("Genji: 50.0% to 53.0% win rate (+3.0)");
         assertThat(sections.get(2).items()).extracting(SeoItem::text)
                 .containsExactly("Ana: 50.0% to 47.0% win rate (-3.0)");
+        SeoSection all = sections.get(3);
+        assertThat(all.heading()).startsWith("All hero changes after Season 7");
+        assertThat(all.items()).extracting(SeoItem::path)
+                .containsExactly("/heroes/ana", "/heroes/genji", "/heroes/venture");
     }
 
     @Test
@@ -316,9 +328,11 @@ class SeoContentBuilderTest {
         List<SeoSection> sections = builder.perksOverview();
 
         assertThat(sections.getFirst().items())
-                .containsExactly(SeoItem.link("Ana perks: Sharp Eye", "/heroes/ana/perks"));
+                .containsExactly(SeoItem.link(
+                        "Ana perks. Minor perks: Sharp Eye (Recommended). Major perks: Big Dart (Optional).",
+                        "/heroes/ana/perks"));
         assertThat(sections).extracting(SeoSection::heading)
-                .containsExactly("Recommended perks by hero", "About this data");
+                .containsExactly("Perks and ratings by hero", "About this data");
     }
 
     @Test
@@ -327,6 +341,18 @@ class SeoContentBuilderTest {
         when(perkService.findByHero("ana")).thenReturn(List.of());
 
         assertThat(builder.perksOverview()).extracting(SeoSection::heading).containsExactly("Heroes");
+    }
+
+    @Test
+    void listsWhoEveryHeroCountersOnTheCountersPage() {
+        when(heroService.findAll()).thenReturn(List.of(hero()));
+        when(relationService.getCounters("ana")).thenReturn(new HeroCountersDto(
+                List.of(new RelatedHeroDto("doomfist", "Doomfist", HeroRole.DAMAGE, "Stuns him", null)), List.of()));
+        when(relationService.getSynergies("ana")).thenReturn(List.of());
+        when(categoryService.findAll()).thenReturn(new HeroCategoriesDto(List.of(), List.of()));
+
+        assertThat(builder.countersOverview().getFirst().items()).containsExactly(
+                SeoItem.link("Ana counters. Strong against: Doomfist", "/heroes/ana/counters"));
     }
 
     @Test
