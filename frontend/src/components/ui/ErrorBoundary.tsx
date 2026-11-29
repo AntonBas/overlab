@@ -1,5 +1,5 @@
-import { captureException } from "@sentry/react";
 import { Component, type ReactNode, type ErrorInfo } from "react";
+import { reportError } from "../../sentry";
 import { isChunkLoadError, reloadForNewBuild } from "../../utils/staleBuild";
 
 interface ErrorBoundaryProps {
@@ -26,9 +26,7 @@ export class ErrorBoundary extends Component<
     if (isChunkLoadError(error) && reloadForNewBuild()) {
       return;
     }
-    captureException(error, {
-      extra: { componentStack: errorInfo.componentStack },
-    });
+    void reportError(error, errorInfo.componentStack);
   }
 
   static getDerivedStateFromProps(
