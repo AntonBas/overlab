@@ -12,7 +12,9 @@ function place(container: HTMLElement) {
     ".segmented__item--active",
   );
   if (!active || !isSingleRow(container)) {
-    container.classList.remove(SLIDE, ANIMATE);
+    if (container.classList.contains(SLIDE)) {
+      container.classList.remove(SLIDE, ANIMATE);
+    }
     return;
   }
   container.style.setProperty("--seg-x", `${active.offsetLeft}px`);
