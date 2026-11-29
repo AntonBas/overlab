@@ -76,6 +76,8 @@ Email and password registration plus Google sign-in. Tokens are stored in `httpO
 | `GET /api/admin/collector/jobs`, `GET /api/admin/collector/runs`, `POST /api/admin/collector/jobs/{name}/run`, `POST /api/admin/collector/perks/import`, `POST /api/admin/collector/patches/import` | Admin: collector jobs and run history, start a job now, import perks and abilities in the background, import new balance patches from Blizzard (both imports run in the background on the collector queue, with the collector pause, and answer `202`) |
 | `GET /api/admin/users`, `PUT /api/admin/users/{id}/enabled`, `PUT /api/admin/users/{id}/role` | Admin: search users, block or unblock (blocked users are signed out and cannot sign in), change role between `USER` and `ADMIN` (removing admin signs the user out; an admin cannot block or change their own account) |
 
+Changing or resetting the password and confirming a new email address sign the account out of every session and cancel the pending password reset, email change and account deletion links (the browser that changed the password receives new cookies).
+
 Signing in with Google using an email that already has a password account links the two, so both ways work. If that account's email was not verified yet, its password is removed (use "Forgot your password?" to set a new one).
 
 Password reset for a Google-only account sends an email that explains it signs in with Google instead of staying silent.

@@ -225,7 +225,7 @@ class AuthServiceTest {
 
         assertThat(existingUser.getPasswordHash()).isNotEqualTo(oldHash);
         assertThat(passwordEncoder.matches("brand-new-password", existingUser.getPasswordHash())).isTrue();
-        verify(tokenService).revokeAll(existingUser, UserTokenType.REFRESH);
+        verify(tokenService).revokeAccountAccess(existingUser);
         verify(auditService).logUserEvent(AuditAction.PASSWORD_CHANGE, 5L, "USER");
     }
 
