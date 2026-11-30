@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <suppress>
+        <notes>spring-boot-netty is a Spring Boot module: its version is the Spring Boot version, not the Netty version.</notes>
+        <filePath regex="true">^.*spring-boot-netty-[0-9]+\.[0-9]+\.[0-9]+\.jar$</filePath>
+        <cpe>cpe:/a:netty:netty</cpe>
+    </suppress>
+</suppressions>
