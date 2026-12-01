@@ -1,5 +1,7 @@
 # Load testing
 
+Back to the [README](../README.md).
+
 `docker/k6/history.js` loads `GET /api/stats/hero/{slug}/history` with the `from` and `to` parameters the way the site sends them. It is the endpoint that was slow before range requests were cached: the controller rounds `from` down and `to` up to a whole hour, so requests inside the same hour share one cache entry.
 
 ## Run it

@@ -1,5 +1,7 @@
 # External uptime monitoring
 
+Back to the [README](../README.md).
+
 Grafana alerts run on the same server as the site. When the server, its network or Caddy itself is down, Grafana and Prometheus are down with it, and nothing tells you. An external monitor closes that gap. This page lists the options and what to check; nothing here is configured by the repository, you set it up once by hand.
 
 ## What to monitor
