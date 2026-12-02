@@ -24,7 +24,7 @@ class SeoPageResolverTest {
             new SiteUrl("https://example.com/"), contentBuilder);
 
     private HeroDto hero(String slug, String name, String description) {
-        return new HeroDto(slug, name, null, null, description, null, null, null, false);
+        return new HeroDto(slug, name, null, null, description, null, null, null, false, false, false);
     }
 
     @Test
@@ -41,8 +41,8 @@ class SeoPageResolverTest {
     @Test
     void usesTheHeroPortraitAsTheSharingImageOnHeroPages() {
         when(heroService.findAll()).thenReturn(List.of(
-                new HeroDto("ana", "Ana", null, null, "d", null, null, "/media/heroes/ana.webp", false),
-                new HeroDto("bob", "Bob", null, null, "d", null, null, "/media/heroes/bob.svg", false)));
+                new HeroDto("ana", "Ana", null, null, "d", null, null, "/media/heroes/ana.webp", false, false, false),
+                new HeroDto("bob", "Bob", null, null, "d", null, null, "/media/heroes/bob.svg", false, false, false)));
 
         SeoPage ana = resolver.resolve("/heroes/ana").orElseThrow();
         SeoPage bob = resolver.resolve("/heroes/bob").orElseThrow();

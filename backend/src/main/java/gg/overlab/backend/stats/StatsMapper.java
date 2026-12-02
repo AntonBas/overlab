@@ -2,6 +2,7 @@ package gg.overlab.backend.stats;
 
 import gg.overlab.backend.common.NewBadge;
 import gg.overlab.backend.hero.Hero;
+import gg.overlab.backend.hero.HeroChangeBadges;
 import gg.overlab.backend.hero.HeroRoleChange;
 import gg.overlab.backend.stats.dto.HeroChangeDto;
 import gg.overlab.backend.stats.dto.HeroRoleChangeDto;
@@ -20,6 +21,10 @@ public class StatsMapper {
     private final MediaUrlResolver mediaUrlResolver;
 
     public HeroStatDto toDto(HeroStat stat, HeroStat baseline) {
+        return toDto(stat, baseline, HeroChangeBadges.none());
+    }
+
+    public HeroStatDto toDto(HeroStat stat, HeroStat baseline, HeroChangeBadges badges) {
         Hero hero = stat.getHero();
         return new HeroStatDto(
                 hero.getSlug(),
@@ -33,7 +38,9 @@ public class StatsMapper {
                 delta(stat.getPickRate(), baseline == null ? null : baseline.getPickRate()),
                 delta(stat.getBanRate(), baseline == null ? null : baseline.getBanRate()),
                 mediaUrlResolver.resolve(hero.getPortraitUrl()),
-                NewBadge.isRecent(hero.getIntroducedAt()));
+                NewBadge.isRecent(hero.getIntroducedAt()),
+                badges.roleChanged(hero),
+                badges.reworked(hero));
     }
 
     public HeroMapStatDto toMapDto(HeroStat stat, HeroStat baseline) {

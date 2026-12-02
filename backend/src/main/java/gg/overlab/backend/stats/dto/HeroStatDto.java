@@ -17,5 +17,7 @@ public record HeroStatDto(
         @Schema(description = "Pick rate minus the all-maps pick rate, in percentage points. Null when the all-maps view is requested") BigDecimal pickRateDelta,
         @Schema(description = "Ban rate minus the all-maps ban rate, in percentage points. Null when the all-maps view is requested") BigDecimal banRateDelta,
         @Schema(description = "Hero portrait URL, null when there is no image") String portraitUrl,
-        @Schema(description = "True for about two weeks after the hero first appeared") boolean recentlyAdded) implements Serializable {
+        @Schema(description = "True for about two weeks after the hero first appeared") boolean recentlyAdded,
+        @Schema(description = "True for about two weeks after the hero changed its role") boolean recentlyRoleChanged,
+        @Schema(description = "True for about two weeks after an existing hero gained a new ability") boolean recentlyReworked) implements Serializable {
 }

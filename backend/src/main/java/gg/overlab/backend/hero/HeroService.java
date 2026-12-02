@@ -23,12 +23,14 @@ public class HeroService {
     private final HeroRepository heroRepository;
     private final HeroMapper heroMapper;
     private final AuditService auditService;
+    private final HeroChangeBadgeLoader badgeLoader;
 
     @Cacheable(value = CacheNames.HEROES, key = "'all'")
     @Transactional(readOnly = true)
     public List<HeroDto> findAll() {
+        HeroChangeBadges badges = badgeLoader.load();
         return heroRepository.findAllByActiveTrueOrderByNameAsc().stream()
-                .map(heroMapper::toDto)
+                .map(hero -> heroMapper.toDto(hero, badges))
                 .toList();
     }
 
@@ -37,7 +39,7 @@ public class HeroService {
     public HeroDto getBySlug(String slug) {
         Hero hero = heroRepository.findBySlugAndActiveTrue(slug)
                 .orElseThrow(() -> new EntityNotFoundException("Hero", slug));
-        return heroMapper.toDto(hero);
+        return heroMapper.toDto(hero, badgeLoader.load());
     }
 
     @Transactional(readOnly = true)

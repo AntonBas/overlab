@@ -14,6 +14,10 @@ public class HeroMapper {
     private final MediaUrlResolver mediaUrlResolver;
 
     public HeroDto toDto(Hero hero) {
+        return toDto(hero, HeroChangeBadges.none());
+    }
+
+    public HeroDto toDto(Hero hero, HeroChangeBadges badges) {
         return new HeroDto(
                 hero.getSlug(),
                 hero.getName(),
@@ -23,7 +27,9 @@ public class HeroMapper {
                 hero.getStrengths(),
                 hero.getWeaknesses(),
                 mediaUrlResolver.resolve(hero.getPortraitUrl()),
-                NewBadge.isRecent(hero.getIntroducedAt()));
+                NewBadge.isRecent(hero.getIntroducedAt()),
+                badges.roleChanged(hero),
+                badges.reworked(hero));
     }
 
     public HeroAdminDto toAdminDto(Hero hero) {

@@ -7,7 +7,10 @@ import static org.mockito.Mockito.when;
 
 import gg.overlab.backend.exception.core.EntityNotFoundException;
 import gg.overlab.backend.hero.Hero;
+import gg.overlab.backend.hero.HeroChangeBadgeLoader;
 import gg.overlab.backend.hero.HeroRole;
+import gg.overlab.backend.hero.HeroRoleChangeRepository;
+import gg.overlab.backend.hero.ability.HeroAbilityRepository;
 import gg.overlab.backend.stats.dto.HeroStatDto;
 import gg.overlab.backend.stats.dto.StatsFilter;
 import gg.overlab.backend.stats.dto.StatsSnapshotDto;
@@ -19,7 +22,7 @@ class StatsSnapshotProviderTest {
 
     private final HeroStatRepository repository = mock(HeroStatRepository.class);
     private final StatsSnapshotProvider provider = new StatsSnapshotProvider(StatsFixtures.fiveVsFive(), repository, StatsFixtures.statsMapper(),
-            StatsFixtures.noChecks());
+            StatsFixtures.noChecks(), new HeroChangeBadgeLoader(mock(HeroRoleChangeRepository.class), mock(HeroAbilityRepository.class)));
 
     private final Hero ana = StatsFixtures.hero(1, "ana", "Ana", HeroRole.SUPPORT);
     private final Hero genji = StatsFixtures.hero(2, "genji", "Genji", HeroRole.DAMAGE);
