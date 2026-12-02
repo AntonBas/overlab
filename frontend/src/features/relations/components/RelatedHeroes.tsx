@@ -9,6 +9,7 @@ import type { RelationFeedback } from "../hooks/useRelationFeedback";
 import { ROLE_LABELS } from "../../../utils/format";
 import { KEEP_SCROLL_STATE } from "../../../utils/keepScroll";
 import { CATEGORY_GROUP_LABELS, categoryStyleOf } from "../utils/categoryStyle";
+import { resolveRelatedSelection } from "../utils/relatedSelection";
 import { splitRelationNote } from "../utils/relationNote";
 import {
   countersPath,
@@ -20,6 +21,11 @@ import { RelationVoteButtons } from "./RelationVoteButtons";
 export interface RelatedGroup {
   category: HeroCategory;
   note: string | null;
+}
+
+export interface RelatedSelection {
+  hero?: RelatedHero;
+  group?: RelatedGroup;
 }
 
 interface RelatedHeroesProps {
@@ -106,28 +112,28 @@ function GroupDetail({ group }: { group: RelatedGroup }) {
 }
 
 const NO_GROUPS: RelatedGroup[] = [];
+const NO_SELECTION: RelatedSelection = {};
 
-export function RelatedHeroes({
+interface RelatedTilesProps {
+  heroSlug: string;
+  tab: RelationTabId;
+  heroes: RelatedHero[];
+  groups?: RelatedGroup[];
+  selection?: RelatedSelection;
+  compact?: boolean;
+}
+
+export function RelatedTiles({
   heroSlug,
   tab,
-  selectedSlug,
   heroes,
   groups = NO_GROUPS,
-  type,
-  feedback,
-}: RelatedHeroesProps) {
-  const selectedHero = heroes.find((hero) => hero.slug === selectedSlug);
-  const selectedGroup = selectedHero
-    ? undefined
-    : (groups.find((group) => group.category.slug === selectedSlug) ??
-      (heroes.length === 0 ? groups[0] : undefined));
-  const hero = selectedGroup ? undefined : (selectedHero ?? heroes[0]);
-  if (!hero && !selectedGroup) {
-    return null;
-  }
-
+  selection = NO_SELECTION,
+  compact = false,
+}: RelatedTilesProps) {
+  const portraitSize = compact ? 44 : 60;
   return (
-    <div className="related-heroes">
+    <>
       {groups.length > 0 && (
         <div className="related-heroes__section">
           {heroes.length > 0 && (
@@ -136,7 +142,7 @@ export function RelatedHeroes({
           <ul className="related-heroes__tiles">
             {groups.map((group) => {
               const active =
-                group.category.slug === selectedGroup?.category.slug;
+                group.category.slug === selection.group?.category.slug;
               const { icon: Icon, group: styleGroup } = categoryStyleOf(
                 group.category.slug,
               );
@@ -145,6 +151,7 @@ export function RelatedHeroes({
                   <Link
                     className={clsx("related-tile", "related-tile--group", {
                       "related-tile--active": active,
+                      "related-tile--compact": compact,
                     })}
                     data-group={styleGroup}
                     aria-current={active ? "true" : undefined}
@@ -163,6 +170,10 @@ export function RelatedHeroes({
                     <span className="related-tile__name">
                       {group.category.name}
                     </span>
+                    <span className="related-tile__count">
+                      {group.category.heroes.length}{" "}
+                      {group.category.heroes.length === 1 ? "hero" : "heroes"}
+                    </span>
                     <span className="related-tile__kind">
                       {CATEGORY_GROUP_LABELS[styleGroup]}
                     </span>
@@ -180,14 +191,17 @@ export function RelatedHeroes({
           )}
           <ul className="related-heroes__tiles">
             {heroes.map((entry) => {
-              const active = hero ? entry.slug === hero.slug : false;
+              const active = entry.slug === selection.hero?.slug;
               return (
                 <li key={entry.slug}>
                   <Link
                     className={clsx(
                       "related-tile",
                       `related-tile--${entry.role.toLowerCase()}`,
-                      { "related-tile--active": active },
+                      {
+                        "related-tile--active": active,
+                        "related-tile--compact": compact,
+                      },
                     )}
                     aria-current={active ? "true" : undefined}
                     to={relationPath(heroSlug, tab, entry.slug)}
@@ -196,7 +210,7 @@ export function RelatedHeroes({
                     <HeroPortrait
                       name={entry.name}
                       url={entry.portraitUrl}
-                      size={60}
+                      size={portraitSize}
                     />
                     <span className="related-tile__name">{entry.name}</span>
                     <span className="related-tile__kind">
@@ -209,41 +223,85 @@ export function RelatedHeroes({
           </ul>
         </div>
       )}
-      {selectedGroup && <GroupDetail group={selectedGroup} />}
-      {hero && (
-        <div
-          className={clsx(
-            "relation-detail",
-            `relation-detail--${hero.role.toLowerCase()}`,
-          )}
-          role="region"
-          aria-label={`${hero.name} matchup`}
-        >
-          <div className="relation-detail__header">
-            <HeroPortrait name={hero.name} url={hero.portraitUrl} size={40} />
-            <RoleBadge role={hero.role} compact />
-            <Link
-              className="relation-detail__name"
-              to={countersPath(hero.slug)}
-            >
-              {hero.name}
-            </Link>
-            {feedback && (
-              <RelationVoteButtons
-                feedback={feedback}
-                relatedHeroSlug={hero.slug}
-                relatedHeroName={hero.name}
-                type={type}
-              />
-            )}
-          </div>
-          {hero.note ? (
-            <NoteBlocks note={hero.note} />
-          ) : (
-            <p className="muted">No note yet.</p>
-          )}
-        </div>
+    </>
+  );
+}
+
+interface RelatedDetailProps {
+  selection: RelatedSelection;
+  type: RelationKind;
+  feedback?: RelationFeedback;
+}
+
+export function RelatedDetail({
+  selection,
+  type,
+  feedback,
+}: RelatedDetailProps) {
+  const { hero, group } = selection;
+  if (group) {
+    return <GroupDetail group={group} />;
+  }
+  if (!hero) {
+    return null;
+  }
+  return (
+    <div
+      className={clsx(
+        "relation-detail",
+        `relation-detail--${hero.role.toLowerCase()}`,
       )}
+      role="region"
+      aria-label={`${hero.name} matchup`}
+    >
+      <div className="relation-detail__header">
+        <HeroPortrait name={hero.name} url={hero.portraitUrl} size={40} />
+        <RoleBadge role={hero.role} compact />
+        <Link className="relation-detail__name" to={countersPath(hero.slug)}>
+          {hero.name}
+        </Link>
+        {feedback && (
+          <RelationVoteButtons
+            feedback={feedback}
+            relatedHeroSlug={hero.slug}
+            relatedHeroName={hero.name}
+            type={type}
+          />
+        )}
+      </div>
+      {hero.note ? (
+        <NoteBlocks note={hero.note} />
+      ) : (
+        <p className="muted">No note yet.</p>
+      )}
+    </div>
+  );
+}
+
+export function RelatedHeroes({
+  heroSlug,
+  tab,
+  selectedSlug,
+  heroes,
+  groups = NO_GROUPS,
+  type,
+  feedback,
+}: RelatedHeroesProps) {
+  const selection = resolveRelatedSelection(heroes, groups, selectedSlug);
+  if (!selection.hero && !selection.group) {
+    return null;
+  }
+
+  return (
+    <div className="related-heroes">
+      <RelatedTiles
+        heroSlug={heroSlug}
+        tab={tab}
+        heroes={heroes}
+        groups={groups}
+        selection={selection}
+      />
+      <RelatedDetail selection={selection} type={type} feedback={feedback} />
     </div>
   );
 }

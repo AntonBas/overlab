@@ -1,10 +1,11 @@
 import { SectionLink } from "../../../components/ui/SectionLink";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Carousel } from "../../../components/ui/Carousel";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import type { Hero } from "../../../types/hero";
+import { useHeroBackdrop } from "../../../utils/heroBackdrop";
 
 const HEROES_PER_VIEW = 7;
 const HERO_TILE_MIN_WIDTH = 104;
@@ -21,6 +22,7 @@ interface HeroSubPageLayoutProps {
   title: string;
   subtitle: ReactNode;
   actions?: ReactNode;
+  banner?: boolean;
   children: ReactNode;
 }
 
@@ -35,8 +37,10 @@ export function HeroSubPageLayout({
   title,
   subtitle,
   actions,
+  banner = false,
   children,
 }: HeroSubPageLayoutProps) {
+  const art = useHeroBackdrop(hero.slug);
   const sameRole = allHeroes.filter(
     (other) => other.role === hero.role && other.slug !== hero.slug,
   );
@@ -53,26 +57,68 @@ export function HeroSubPageLayout({
           <span aria-current="page">{section}</span>
         )}
       </nav>
-      <PageHeader
-        title={title}
-        subtitle={subtitle}
-        image={
-          <Link
-            to={`/heroes/${hero.slug}`}
-            aria-label={`${hero.name}: full hero page`}
-          >
-            <HeroPortrait name={hero.name} url={hero.portraitUrl} size={64} />
-          </Link>
-        }
-        actions={
-          <>
-            {actions}
-            <Link className="button button--ghost" to={`/heroes/${hero.slug}`}>
-              Full {hero.name} page
+      {banner ? (
+        <div
+          className="page-banner"
+          style={
+            art
+              ? ({ "--banner-art": `url(${art})` } as CSSProperties)
+              : undefined
+          }
+        >
+          <PageHeader
+            title={title}
+            subtitle={subtitle}
+            image={
+              <Link
+                to={`/heroes/${hero.slug}`}
+                aria-label={`${hero.name}: full hero page`}
+              >
+                <HeroPortrait
+                  name={hero.name}
+                  url={hero.portraitUrl}
+                  size={64}
+                />
+              </Link>
+            }
+            actions={
+              <>
+                {actions}
+                <Link
+                  className="button button--ghost"
+                  to={`/heroes/${hero.slug}`}
+                >
+                  Full {hero.name} page
+                </Link>
+              </>
+            }
+          />
+        </div>
+      ) : (
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          image={
+            <Link
+              to={`/heroes/${hero.slug}`}
+              aria-label={`${hero.name}: full hero page`}
+            >
+              <HeroPortrait name={hero.name} url={hero.portraitUrl} size={64} />
             </Link>
-          </>
-        }
-      />
+          }
+          actions={
+            <>
+              {actions}
+              <Link
+                className="button button--ghost"
+                to={`/heroes/${hero.slug}`}
+              >
+                Full {hero.name} page
+              </Link>
+            </>
+          }
+        />
+      )}
       {children}
       {sameRole.length > 0 && (
         <section className="section" aria-labelledby="more-heroes-heading">
