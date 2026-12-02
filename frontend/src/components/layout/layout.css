@@ -412,26 +412,6 @@
   gap: var(--space-12);
 }
 
-.site-header__support {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  transition:
-    color 0.15s,
-    border-color 0.15s;
-}
-
-.site-header__support:hover,
-.site-header__support:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
 @media (max-width: 1099px) {
   .site-header__tools {
     flex-wrap: wrap;

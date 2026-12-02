@@ -61,19 +61,4 @@ describe("Footer", () => {
 
     expect(await axe(container)).toHaveNoViolations();
   });
-
-  it("shows the support link only when a support address is configured", () => {
-    renderWithRouter(<Footer />);
-    expect(
-      screen.queryByRole("link", { name: "Support the project" }),
-    ).not.toBeInTheDocument();
-
-    vi.stubEnv("VITE_SUPPORT_URL", "https://ko-fi.com/overlab");
-    renderWithRouter(<Footer />);
-
-    expect(
-      screen.getByRole("link", { name: "Support the project" }),
-    ).toHaveAttribute("href", "https://ko-fi.com/overlab");
-    vi.unstubAllEnvs();
-  });
 });

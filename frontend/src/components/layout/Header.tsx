@@ -9,7 +9,6 @@ import type { Region } from "../../types/common";
 import { readRoleHint, readSessionHint } from "../../services/sessionHint";
 import { REGION_LABELS } from "../../utils/format";
 import { HeroSearch } from "./HeroSearch";
-import { SupportLink } from "./SupportLink";
 import { NAV_LINKS } from "./navLinks";
 
 export function Header() {
@@ -113,7 +112,6 @@ export function Header() {
                 </option>
               ))}
             </select>
-            <SupportLink variant="header" />
             <div className="site-header__account">
               {sessionExpected && (
                 <div
