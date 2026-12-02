@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { fetchGuides } from "../../features/guides";
 import { useFetch } from "../../hooks/useFetch";
 import { FOOTER_LINKS } from "./navLinks";
+import { SupportLink } from "./SupportLink";
 
 export function Footer() {
   const { pathname } = useLocation();
@@ -50,6 +51,7 @@ export function Footer() {
               Send feedback
             </Link>
             <Link to="/business">Sponsorship and business</Link>
+            <SupportLink variant="footer" />
           </nav>
         </div>
         <div className="site-footer__fine-print">

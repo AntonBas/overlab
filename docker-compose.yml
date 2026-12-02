@@ -10,6 +10,7 @@ services:
         VITE_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
         VITE_CONTROLLER_NAME: ${CONTROLLER_NAME:-}
         VITE_CONTROLLER_ADDRESS: ${CONTROLLER_ADDRESS:-}
+        VITE_SUPPORT_URL: ${SUPPORT_URL:-}
     container_name: overlab-edge
     restart: unless-stopped
     environment:
