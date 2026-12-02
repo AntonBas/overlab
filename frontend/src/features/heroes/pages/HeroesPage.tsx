@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { NewBadge } from "../../../components/ui/NewBadge";
+import { HeroStatusRibbon } from "../../../components/ui/HeroStatusBadge";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
 import { ErrorMessage } from "../../../components/ui/ErrorMessage";
 import { PageHeader } from "../../../components/ui/PageHeader";
@@ -73,7 +73,11 @@ export function HeroesPage() {
                         size={56}
                       />
                       <span className="hero-tile__name">{hero.name}</span>
-                      {hero.recentlyAdded && <NewBadge />}
+                      <HeroStatusRibbon
+                        recentlyAdded={hero.recentlyAdded}
+                        recentlyRoleChanged={hero.recentlyRoleChanged}
+                        recentlyReworked={hero.recentlyReworked}
+                      />
                     </Link>
                   </li>
                 ))}

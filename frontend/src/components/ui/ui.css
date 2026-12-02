@@ -165,7 +165,45 @@
   border-radius: 999px;
 }
 
-.page-header h1 .new-badge {
+.new-label {
+  flex: none;
+  padding: 2px 6px;
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  color: var(--accent-contrast);
+  letter-spacing: 0.06em;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.new-label--role,
+.hero-tile__ribbon.hero-tile__ribbon--role {
+  background: var(--status-role);
+}
+
+.new-label--reworked,
+.hero-tile__ribbon.hero-tile__ribbon--reworked {
+  background: var(--status-reworked);
+}
+
+.hero-status-tag {
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.hero-status-tag--role {
+  color: var(--status-role);
+  background: rgb(106 168 255 / 0.12);
+}
+
+.hero-status-tag--reworked {
+  color: var(--status-reworked);
+  background: rgb(195 155 255 / 0.12);
+}
+
+.page-header h1 .new-badge,
+.hero-header__title h1 .new-badge {
   margin-left: var(--space-12);
   vertical-align: middle;
 }

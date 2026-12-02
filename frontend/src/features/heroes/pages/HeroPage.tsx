@@ -5,7 +5,7 @@ import { useParams } from "react-router-dom";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { ErrorMessage } from "../../../components/ui/ErrorMessage";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
-import { NewBadge } from "../../../components/ui/NewBadge";
+import { HeroStatusBadge } from "../../../components/ui/HeroStatusBadge";
 import { QueueToggle } from "../../../components/ui/QueueToggle";
 import { useRegion } from "../../stats";
 import { RoleTags } from "../../../components/ui/RoleTags";
@@ -155,7 +155,12 @@ export function HeroPage() {
             <div className="hero-header__title">
               <h1>
                 {hero.data.name}
-                {hero.data.recentlyAdded ? <NewBadge /> : null}
+                <HeroStatusBadge
+                  variant="tag"
+                  recentlyAdded={hero.data.recentlyAdded}
+                  recentlyRoleChanged={hero.data.recentlyRoleChanged}
+                  recentlyReworked={hero.data.recentlyReworked}
+                />
               </h1>
               <RoleTags role={hero.data.role} subrole={hero.data.subrole} />
               <HeroCategoryChips

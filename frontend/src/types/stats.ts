@@ -15,6 +15,8 @@ export interface HeroStat {
   banRateDelta: number | null;
   portraitUrl: string | null;
   recentlyAdded?: boolean;
+  recentlyRoleChanged?: boolean;
+  recentlyReworked?: boolean;
 }
 
 export interface HistoryStart {

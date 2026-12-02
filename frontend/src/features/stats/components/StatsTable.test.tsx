@@ -93,6 +93,23 @@ describe("StatsTable", () => {
       heroes: [heroStat({ recentlyAdded: true }), heroes[1]],
     });
 
-    expect(screen.getAllByText("New")).toHaveLength(1);
+    expect(screen.getAllByRole("img", { name: "New" })).toHaveLength(1);
+  });
+
+  it("tags a hero whose role changed or that got a new ability", () => {
+    renderTable({
+      heroes: [
+        heroStat({ recentlyRoleChanged: true }),
+        heroStat({
+          heroSlug: "genji",
+          heroName: "Genji",
+          recentlyReworked: true,
+        }),
+      ],
+    });
+
+    expect(screen.getByRole("img", { name: "Role changed" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Reworked" })).toBeVisible();
+    expect(screen.queryByRole("img", { name: "New" })).not.toBeInTheDocument();
   });
 });

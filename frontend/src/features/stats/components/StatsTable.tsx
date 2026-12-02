@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { DeltaValue } from "../../../components/ui/DeltaValue";
 import { RateBar } from "../../../components/ui/RateBar";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
-import { NewBadge } from "../../../components/ui/NewBadge";
+import { HeroStatusBadge } from "../../../components/ui/HeroStatusBadge";
 import { RoleBadge } from "../../../components/ui/RoleBadge";
 import { useStuckHeader } from "../../../hooks/useStuckHeader";
 import type { SortDirection, StatsSort } from "../../../types/common";
@@ -107,7 +107,12 @@ export function StatsTable({
                   <Link to={`/heroes/${hero.heroSlug}${heroLinkSuffix}`}>
                     {hero.heroName}
                   </Link>
-                  {hero.recentlyAdded && <NewBadge />}
+                  <HeroStatusBadge
+                    variant="label"
+                    recentlyAdded={hero.recentlyAdded}
+                    recentlyRoleChanged={hero.recentlyRoleChanged}
+                    recentlyReworked={hero.recentlyReworked}
+                  />
                 </span>
               </th>
               <td
