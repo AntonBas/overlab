@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { ErrorMessage } from "../../../components/ui/ErrorMessage";
 import { ListSkeleton } from "../../../components/ui/ListSkeleton";
@@ -17,10 +17,12 @@ import {
   fetchSynergies,
 } from "../api/relationsApi";
 import { RelationColumns } from "../components/RelationColumns";
+import { buildRelationTabs } from "../utils/buildRelationTabs";
 import { useRelationFeedback } from "../hooks/useRelationFeedback";
 import {
   RELATION_TAB_SLUGS,
   countersPath,
+  relationPath,
   relationTabIdOf,
   type RelationTabId,
 } from "../utils/relationPaths";
@@ -134,6 +136,14 @@ export function HeroCountersPage() {
       (matchups?.length ?? 0) ===
     0;
 
+  const summary = buildRelationTabs({
+    strongAgainst: counters.data.counters,
+    counteredBy: counters.data.counteredBy,
+    synergies: synergies.data,
+    categoryMatchups: matchups ?? [],
+    categories: categories.data?.categories ?? [],
+  });
+
   return (
     <HeroSubPageLayout
       hero={current}
@@ -143,7 +153,22 @@ export function HeroCountersPage() {
       sectionPath="counters"
       allLabel="All counters"
       title={relationsTitle(current.name, hasSynergies)}
-      subtitle="Curated recommendations, not statistics."
+      subtitle={
+        <>
+          Curated recommendations, not statistics.
+          <span className="relation-summary">
+            {summary.map((tab) => (
+              <Link
+                key={tab.id}
+                className={`relation-summary__chip relation-summary__chip--${tab.id}`}
+                to={relationPath(slug, tab.id)}
+              >
+                {tab.label} · {tab.heroes.length + tab.groups.length}
+              </Link>
+            ))}
+          </span>
+        </>
+      }
       banner
     >
       {empty ? (

@@ -163,9 +163,6 @@ export function RelatedTiles({
                         className="category-icon__glyph"
                         aria-hidden="true"
                       />
-                      <span className="category-icon__count">
-                        {group.category.heroes.length}
-                      </span>
                     </span>
                     <span className="related-tile__name">
                       {group.category.name}
