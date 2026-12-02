@@ -190,10 +190,10 @@ describe("CountersPage", () => {
     await screen.findAllByText("Strong against");
 
     const chip = screen.getByRole("link", { name: /Dive/ });
-    expect(chip).toHaveTextContent("2");
     fireEvent.mouseEnter(chip.parentElement as Element);
 
     const tooltip = screen.getByRole("dialog");
+    expect(tooltip).toHaveTextContent("2 heroes");
     expect(tooltip).toHaveTextContent("Hard to peel for");
     expect(tooltip).toHaveTextContent("Winston");
     expect(tooltip).toHaveTextContent("Reaper");

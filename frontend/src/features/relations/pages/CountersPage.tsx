@@ -26,10 +26,6 @@ import { useHeroListView } from "../../heroes/hooks/useHeroListView";
 import { fetchAllRelations, fetchHeroCategories } from "../api/relationsApi";
 import { CategoryAvatar } from "../components/CategoryAvatar";
 import { RelationAvatar } from "../components/RelationAvatar";
-import {
-  bindRelationFeedback,
-  useRelationVotes,
-} from "../hooks/useRelationFeedback";
 import { relationPath } from "../utils/relationPaths";
 import { staticSeoPage } from "../../../utils/staticSeoPages";
 
@@ -39,25 +35,23 @@ const COLUMNS = [
     tab: "strong",
     label: "Strong against",
     matchupType: "STRONG_AGAINST",
-    relationKind: "COUNTER",
   },
   {
     key: "counteredBy",
     tab: "struggles",
     label: "Struggles against",
     matchupType: "WEAK_AGAINST",
-    relationKind: "COUNTER",
   },
   {
     key: "synergies",
     tab: "synergies",
     label: "Works well with",
     matchupType: "WORKS_WITH",
-    relationKind: "SYNERGY",
   },
 ] as const;
 
 const ROWS_PER_STEP = 12;
+const MAX_CELL_ITEMS = 4;
 
 export function CountersPage() {
   const page = staticSeoPage("/counters");
@@ -86,7 +80,6 @@ export function CountersPage() {
     showMore,
   } = useHeroListView(ROWS_PER_STEP);
   const { favoriteHeroes } = usePersonalData();
-  const relationVotes = useRelationVotes();
 
   if (heroes.loading || relations.loading || categories.loading) {
     return <ListSkeleton kind="hero-tiles" label="Loading counters" />;
@@ -165,6 +158,17 @@ export function CountersPage() {
         </EmptyState>
       ) : (
         <div className="matchups">
+          <div className="matchups__head" aria-hidden="true">
+            <span>Hero</span>
+            {COLUMNS.map((column) => (
+              <span
+                key={column.key}
+                className={`matchups__head-label matchups__head-label--${column.key}`}
+              >
+                {column.label}
+              </span>
+            ))}
+          </div>
           <ul className="matchups__rows">
             {visibleHeroes.slice(0, shownRows).map((hero) => {
               const entry = relationsByHero.get(hero.slug);
@@ -209,6 +213,19 @@ export function CountersPage() {
                       matchupsByHero.get(hero.slug) ?? []
                     ).filter((matchup) => matchup.type === column.matchupType);
                     const related = entry?.[column.key] ?? [];
+                    const shownCategories = categoryMatchups.slice(
+                      0,
+                      MAX_CELL_ITEMS,
+                    );
+                    const shownRelated = related.slice(
+                      0,
+                      MAX_CELL_ITEMS - shownCategories.length,
+                    );
+                    const hiddenCount =
+                      categoryMatchups.length +
+                      related.length -
+                      shownCategories.length -
+                      shownRelated.length;
                     return (
                       <div
                         key={column.key}
@@ -221,7 +238,7 @@ export function CountersPage() {
                           </span>
                         ) : (
                           <ul className="matchup__list">
-                            {categoryMatchups.map((matchup) => {
+                            {shownCategories.map((matchup) => {
                               const category = categoriesBySlug.get(
                                 matchup.categorySlug,
                               );
@@ -239,22 +256,24 @@ export function CountersPage() {
                                 </li>
                               ) : null;
                             })}
-                            {related.map((relatedHero) => (
+                            {shownRelated.map((relatedHero) => (
                               <RelationAvatar
                                 key={relatedHero.slug}
                                 hero={relatedHero}
-                                to={relationPath(
-                                  hero.slug,
-                                  column.tab,
-                                  relatedHero.slug,
-                                )}
-                                type={column.relationKind}
-                                feedback={bindRelationFeedback(
-                                  relationVotes,
-                                  hero.slug,
-                                )}
+                                to={`/heroes/${relatedHero.slug}`}
+                                tab={column.tab}
                               />
                             ))}
+                            {hiddenCount > 0 && (
+                              <li>
+                                <Link
+                                  className="matchup__more"
+                                  to={relationPath(hero.slug, column.tab)}
+                                >
+                                  +{hiddenCount}
+                                </Link>
+                              </li>
+                            )}
                           </ul>
                         )}
                       </div>
