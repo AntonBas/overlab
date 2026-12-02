@@ -13,6 +13,7 @@ export function InfoChip({ description, children }: InfoChipProps) {
   return (
     <Tooltip
       content={description}
+      placement="side"
       triggerClassName="info-chip"
       tipClassName="info-chip__tip"
       openTipClassName="info-chip__tip--open"

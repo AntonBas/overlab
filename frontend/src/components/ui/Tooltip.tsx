@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useId, type HTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useFloatingTip } from "../../hooks/useFloatingTip";
+import { useFloatingTip, type TipPlacement } from "../../hooks/useFloatingTip";
 
 interface TooltipTrigger {
   describedBy: string | undefined;
@@ -20,6 +20,7 @@ interface TooltipProps {
   label?: string;
   interactive?: boolean;
   gap?: number;
+  placement?: TipPlacement;
   mount?: "always" | "open";
   disabled?: boolean;
 }
@@ -36,6 +37,7 @@ export function Tooltip({
   label,
   interactive = false,
   gap,
+  placement,
   mount = "always",
   disabled = false,
 }: TooltipProps) {
@@ -47,7 +49,7 @@ export function Tooltip({
     tipRef,
     triggerProps: floatingTriggerProps,
     tipProps,
-  } = useFloatingTip(gap, interactive);
+  } = useFloatingTip(gap, interactive, placement);
   const mounted = !disabled && (mount === "always" || open);
   const describedBy = mounted ? tipId : undefined;
 

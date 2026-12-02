@@ -4,52 +4,48 @@ import { HeroPortrait } from "../../../components/ui/HeroPortrait";
 import { RoleBadge } from "../../../components/ui/RoleBadge";
 import { Tooltip } from "../../../components/ui/Tooltip";
 import type { RelatedHero } from "../../../types/hero";
-import type { RelationKind } from "../api/relationFeedbackApi";
-import type { RelationFeedback } from "../hooks/useRelationFeedback";
-import { AbilityText } from "../../abilities";
-import { RelationVoteButtons } from "./RelationVoteButtons";
+import { countersPath, type RelationTabId } from "../utils/relationPaths";
+import { RELATION_LABELS } from "../utils/relationLabels";
+import { TipNote } from "./TipNote";
 
 interface RelationAvatarProps {
   hero: RelatedHero;
   to: string;
-  type: RelationKind;
-  feedback: RelationFeedback;
+  tab: RelationTabId;
 }
 
-export function RelationAvatar({
-  hero,
-  to,
-  type,
-  feedback,
-}: RelationAvatarProps) {
+export function RelationAvatar({ hero, to, tab }: RelationAvatarProps) {
   return (
     <li>
       <Tooltip
         interactive
+        placement="side"
         mount="open"
         role="dialog"
-        label={`${hero.name}: note and vote`}
-        tipClassName="perk-tip perk-tip--interactive"
+        label={`${hero.name}: note`}
+        tipClassName={`perk-tip perk-tip--interactive relation-tip relation-tip--${tab}`}
         content={
           <>
-            <span className="perk-tip__header">
-              <HeroPortrait name={hero.name} url={hero.portraitUrl} size={36} />
-              <span className="perk-tip__title">
-                <strong>{hero.name}</strong>
+            <span className="relation-tip__header">
+              <HeroPortrait name={hero.name} url={hero.portraitUrl} size={40} />
+              <span className="relation-tip__title">
+                <Link className="relation-tip__name" to={to}>
+                  {hero.name}
+                </Link>
                 <RoleBadge role={hero.role} compact />
               </span>
-              <span className="perk-tip__actions">
-                <RelationVoteButtons
-                  feedback={feedback}
-                  relatedHeroSlug={hero.slug}
-                  relatedHeroName={hero.name}
-                  type={type}
-                />
+              <span className="relation-tip__badge">
+                {RELATION_LABELS[tab]}
               </span>
             </span>
-            <span className="perk-tip__text">
-              {hero.note ? <AbilityText text={hero.note} /> : "No note yet."}
-            </span>
+            {hero.note ? (
+              <TipNote note={hero.note} />
+            ) : (
+              <span className="muted">No note yet.</span>
+            )}
+            <Link className="relation-tip__more" to={countersPath(hero.slug)}>
+              Open {hero.name} counters
+            </Link>
           </>
         }
       >

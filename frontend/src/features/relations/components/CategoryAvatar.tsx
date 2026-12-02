@@ -15,6 +15,7 @@ export function CategoryAvatar({ category, matchup, to }: CategoryAvatarProps) {
   return (
     <Tooltip
       interactive
+      placement="side"
       mount="open"
       role="dialog"
       label={`${category.name}: heroes`}
@@ -26,9 +27,6 @@ export function CategoryAvatar({ category, matchup, to }: CategoryAvatarProps) {
           <>
             <span className="category-icon">
               <Icon className="category-icon__glyph" aria-hidden="true" />
-              <span className="category-icon__count">
-                {category.heroes.length}
-              </span>
             </span>
             <span className="relation-avatar__name">{category.name}</span>
           </>

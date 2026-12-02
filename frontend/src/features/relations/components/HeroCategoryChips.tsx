@@ -25,6 +25,7 @@ export function HeroCategoryChips({
         return (
           <li key={category.slug}>
             <Tooltip
+              placement="side"
               interactive
               mount="open"
               role="dialog"

@@ -22,9 +22,12 @@ function focusableIn(root: HTMLElement | null): HTMLElement[] {
     : [];
 }
 
+export type TipPlacement = "below" | "side";
+
 export function useFloatingTip(
   triggerGap: number = DEFAULT_TRIGGER_GAP,
   interactive: boolean = false,
+  placement: TipPlacement = "below",
 ) {
   const triggerRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
@@ -148,6 +151,28 @@ export function useFloatingTip(
     const alignTarget = trigger.closest<HTMLElement>("[data-tip-anchor]");
     const anchor = (alignTarget ?? trigger).getBoundingClientRect();
     const tipBox = tip.getBoundingClientRect();
+    if (placement === "side") {
+      const roomRight =
+        window.innerWidth - VIEWPORT_MARGIN - (anchor.right + triggerGap);
+      const roomLeft = anchor.left - triggerGap - VIEWPORT_MARGIN;
+      const fitsRight = tipBox.width <= roomRight;
+      if (fitsRight || tipBox.width <= roomLeft) {
+        const sideTop = Math.min(
+          Math.max(
+            VIEWPORT_MARGIN,
+            anchor.top + anchor.height / 2 - tipBox.height / 2,
+          ),
+          window.innerHeight - VIEWPORT_MARGIN - tipBox.height,
+        );
+        setStyle({
+          top: Math.max(VIEWPORT_MARGIN, sideTop),
+          left: fitsRight
+            ? anchor.right + triggerGap
+            : anchor.left - triggerGap - tipBox.width,
+        });
+        return;
+      }
+    }
     const tipWidth = alignTarget
       ? Math.max(tipBox.width, anchor.width)
       : tipBox.width;
@@ -166,7 +191,7 @@ export function useFloatingTip(
       left: Math.max(VIEWPORT_MARGIN, left),
       minWidth: alignTarget ? anchor.width : undefined,
     });
-  }, [open, triggerGap]);
+  }, [open, triggerGap, placement]);
 
   useEffect(() => {
     if (!open) {
