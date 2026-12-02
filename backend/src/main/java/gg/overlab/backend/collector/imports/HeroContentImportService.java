@@ -64,6 +64,10 @@ public class HeroContentImportService {
     }
 
     public int startAsync() {
+        return startAsync(heroRepository.findAll().stream().filter(Hero::isActive).map(Hero::getSlug).toList());
+    }
+
+    public int startAsync(List<String> slugs) {
         if (!properties.importPerks()) {
             throw new BadRequestException("Perk import is disabled, set COLLECTOR_IMPORT_PERKS=true");
         }
@@ -71,7 +75,6 @@ public class HeroContentImportService {
             throw new ConflictException("Perk import is already running");
         }
         try {
-            List<String> slugs = heroRepository.findAll().stream().filter(Hero::isActive).map(Hero::getSlug).toList();
             executor.execute(() -> run(slugs));
             return slugs.size();
         } catch (RuntimeException exception) {
