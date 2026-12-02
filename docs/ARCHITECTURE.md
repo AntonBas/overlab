@@ -1,5 +1,7 @@
 # Architecture and conventions
 
+Back to the [README](../README.md).
+
 ```mermaid
 flowchart LR
     Browser[React SPA] -->|HTTPS| Edge[Caddy]

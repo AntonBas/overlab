@@ -1,5 +1,7 @@
 # Deployment
 
+Back to the [README](../README.md).
+
 Overlab runs as one stack on a single server (any VPS with Docker): a Caddy edge that serves the React build and proxies `/api`, the Spring Boot backend, PostgreSQL, Redis, Prometheus and Grafana. Only Caddy is published (ports 80 and 443); everything else lives on an internal Docker network.
 
 ## What you need

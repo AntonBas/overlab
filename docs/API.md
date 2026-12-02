@@ -1,5 +1,7 @@
 # API reference
 
+Back to the [README](../README.md).
+
 The statistics endpoints are public `GET` requests.
 
 | Endpoint | Description |

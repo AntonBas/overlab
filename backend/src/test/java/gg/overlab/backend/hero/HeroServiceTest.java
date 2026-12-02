@@ -17,6 +17,7 @@ import gg.overlab.backend.hero.dto.HeroUpdateRequest;
 import gg.overlab.backend.media.MediaProperties;
 import gg.overlab.backend.media.MediaUrlResolver;
 import java.nio.file.Path;
+import gg.overlab.backend.hero.ability.HeroAbilityRepository;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,9 @@ class HeroServiceTest {
     private final AuditService auditService = mock(AuditService.class);
     private final HeroMapper heroMapper = new HeroMapper(new MediaUrlResolver(new MediaProperties(Path.of("media"),
             "/media")));
-    private final HeroService service = new HeroService(heroRepository, heroMapper, auditService);
+    private final HeroChangeBadgeLoader badgeLoader = new HeroChangeBadgeLoader(mock(HeroRoleChangeRepository.class),
+            mock(HeroAbilityRepository.class));
+    private final HeroService service = new HeroService(heroRepository, heroMapper, auditService, badgeLoader);
 
     private Hero hero(String slug, String name, boolean active) {
         Hero hero = new Hero();

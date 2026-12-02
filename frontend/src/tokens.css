@@ -9,6 +9,8 @@
   --accent: #f99e1a;
   --accent-text: #f99e1a;
   --accent-contrast: #1a1204;
+  --status-role: #6aa8ff;
+  --status-reworked: #c39bff;
   --link: #8ec5ff;
   --hover-wash: color-mix(in srgb, var(--text) 8%, transparent);
   --good: #3ecf8e;

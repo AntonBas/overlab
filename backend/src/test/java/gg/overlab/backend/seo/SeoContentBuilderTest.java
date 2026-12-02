@@ -72,7 +72,7 @@ class SeoContentBuilderTest {
 
     private HeroDto hero() {
         return new HeroDto("ana", "Ana", HeroRole.SUPPORT, "tactician", "d",
-                "- Heals from range\n- Strong against [[hero/doomfist]]", "Low mobility", null, false);
+                "- Heals from range\n- Strong against [[hero/doomfist]]", "Low mobility", null, false, false, false);
     }
 
     @Test
@@ -164,7 +164,7 @@ class SeoContentBuilderTest {
     private HeroStatDto stat(String slug, String name, String win, String pick, String ban, String delta) {
         return new HeroStatDto(slug, name, HeroRole.SUPPORT, null, new BigDecimal(win), new BigDecimal(pick),
                 ban == null ? null : new BigDecimal(ban), delta == null ? null : new BigDecimal(delta), null, null,
-                null, false);
+                null, false, false, false);
     }
 
     private void stubNoMapStatistics() {

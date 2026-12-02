@@ -1,5 +1,7 @@
 # Incident runbook
 
+Back to the [README](../README.md).
+
 Short procedures for the failures the alerts in `docker/grafana/provisioning/alerting/` report. Commands run on the server in `/opt/overlab` with `docker compose -f docker-compose.prod.yml --env-file .env.prod`.
 
 ## Backend not answering (alert: backend down, 5xx)

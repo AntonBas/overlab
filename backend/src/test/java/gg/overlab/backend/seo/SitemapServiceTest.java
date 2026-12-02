@@ -20,8 +20,8 @@ class SitemapServiceTest {
 
     @Test
     void listsGuideListPagesOnlyForHeroesAndMapsThatHaveGuides() {
-        HeroDto ana = new HeroDto("ana", "Ana", null, null, null, null, null, null, false);
-        HeroDto zarya = new HeroDto("zarya", "Zarya", null, null, null, null, null, null, false);
+        HeroDto ana = new HeroDto("ana", "Ana", null, null, null, null, null, null, false, false, false);
+        HeroDto zarya = new HeroDto("zarya", "Zarya", null, null, null, null, null, null, false, false, false);
         MapDto busan = new MapDto("busan", "Busan", null, null);
         MapDto nepal = new MapDto("nepal", "Nepal", null, null);
         GuideDto guide = new GuideDto(7L, "sleep-dart", "7-sleep-dart", "ana", "Ana", "busan", "Busan", "Sleep dart",
@@ -73,7 +73,7 @@ class SitemapServiceTest {
 
     @Test
     void listsStaticPagesHeroesMapsAndGuidesWithAbsoluteUrls() {
-        HeroDto hero = new HeroDto("ana", "Ana", null, null, null, null, null, null, false);
+        HeroDto hero = new HeroDto("ana", "Ana", null, null, null, null, null, null, false, false, false);
         MapDto map = new MapDto("busan", "Busan", null, null);
         GuideDto guide = new GuideDto(7L, "sleep-dart", "7-sleep-dart", "ana", "Ana", null, null, "Sleep dart",
                 "abc123", 0, null, null, null, null, null, null, 0, true, null);

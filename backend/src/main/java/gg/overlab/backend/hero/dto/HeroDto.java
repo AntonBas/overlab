@@ -12,5 +12,7 @@ public record HeroDto(
         String strengths,
         String weaknesses,
         String portraitUrl,
-        boolean recentlyAdded) implements Serializable {
+        boolean recentlyAdded,
+        boolean recentlyRoleChanged,
+        boolean recentlyReworked) implements Serializable {
 }

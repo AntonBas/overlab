@@ -59,6 +59,8 @@
 
 .hero-tile {
   --role-color: var(--accent);
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -107,6 +109,21 @@
 
 .hero-tile .portrait {
   border-radius: 50%;
+}
+
+.hero-tile__ribbon {
+  position: absolute;
+  top: 11px;
+  right: -28px;
+  width: 96px;
+  padding: 2px 0;
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
+  color: var(--accent-contrast);
+  text-align: center;
+  letter-spacing: 0.06em;
+  background: var(--accent);
+  transform: rotate(45deg);
 }
 
 .hero-tile__name {

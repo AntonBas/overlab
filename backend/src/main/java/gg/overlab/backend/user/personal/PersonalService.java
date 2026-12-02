@@ -7,6 +7,8 @@ import gg.overlab.backend.common.UserScopedLock;
 import gg.overlab.backend.gamemap.GameMapRepository;
 import gg.overlab.backend.gamemap.MapMapper;
 import gg.overlab.backend.hero.Hero;
+import gg.overlab.backend.hero.HeroChangeBadgeLoader;
+import gg.overlab.backend.hero.HeroChangeBadges;
 import gg.overlab.backend.hero.HeroMapper;
 import gg.overlab.backend.hero.HeroRepository;
 import gg.overlab.backend.user.personal.dto.FavoritesDto;
@@ -28,13 +30,15 @@ public class PersonalService {
     private final UserScopedLock userScopedLock;
     private final GameMapRepository mapRepository;
     private final HeroMapper heroMapper;
+    private final HeroChangeBadgeLoader badgeLoader;
     private final MapMapper mapMapper;
 
     @Transactional(readOnly = true)
     public FavoritesDto favorites(Long userId) {
+        HeroChangeBadges badges = badgeLoader.load();
         return new FavoritesDto(
                 favoriteRepository.findHeroFavorites(userId).stream()
-                        .map(favorite -> heroMapper.toDto(favorite.getHero())).toList(),
+                        .map(favorite -> heroMapper.toDto(favorite.getHero(), badges)).toList(),
                 favoriteRepository.findMapFavorites(userId).stream()
                         .map(favorite -> mapMapper.toDto(favorite.getMap())).toList());
     }

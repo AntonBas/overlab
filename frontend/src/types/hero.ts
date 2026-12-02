@@ -10,6 +10,8 @@ export interface Hero {
   weaknesses: string | null;
   portraitUrl: string | null;
   recentlyAdded?: boolean;
+  recentlyRoleChanged?: boolean;
+  recentlyReworked?: boolean;
 }
 
 export type AbilityControl =

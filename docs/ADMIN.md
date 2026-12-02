@@ -1,5 +1,7 @@
 # Admin panel and media
 
+Back to the [README](../README.md).
+
 `/admin/**` is available to the `ADMIN` role only (the link appears in the header for admins). Anonymous visitors are sent to `/login` and returned afterwards, regular users get the same "Page not found" page as for an unknown address, so the admin area is not revealed. The server checks every request; the frontend only hides what is not allowed. Admin pages are marked `noindex` and disallowed in `robots.txt`.
 
 | Address | Purpose |
