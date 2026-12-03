@@ -27,5 +27,9 @@ export function matchHeroes(heroes: Hero[], query: string, limit = 8): Hero[] {
 }
 
 export function matchesName(name: string, query: string): boolean {
-  return normalize(name).includes(normalize(query));
+  const needle = normalize(query);
+  if (needle === "" && query.trim() !== "") {
+    return false;
+  }
+  return normalize(name).includes(needle);
 }
