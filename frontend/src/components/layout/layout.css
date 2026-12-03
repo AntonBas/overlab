@@ -87,7 +87,7 @@
   padding-left: 34px;
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
   border-radius: 999px;
-  background-color: var(--surface-2);
+  background-color: var(--bg);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a93a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20'/%3E%3Cpath d='M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z'/%3E%3C/svg%3E"),
     linear-gradient(45deg, transparent 50%, var(--muted) 50%),
@@ -350,7 +350,7 @@
 .hero-search {
   position: relative;
   margin-inline: auto;
-  flex: 0 1 180px;
+  flex: 0 1 132px;
   min-width: 110px;
   display: flex;
   align-items: center;
@@ -359,7 +359,7 @@
   padding: 0 var(--space-12);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
   border-radius: 999px;
-  background: var(--surface-2);
+  background: var(--bg);
   color: var(--muted);
 }
 
@@ -431,7 +431,6 @@
   }
 
   .hero-search {
-    flex: 0 1 140px;
     min-width: 96px;
     margin-inline: 0 auto;
   }
