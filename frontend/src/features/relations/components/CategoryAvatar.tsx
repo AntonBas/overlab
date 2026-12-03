@@ -20,15 +20,12 @@ export function CategoryAvatar({
   const { icon: Icon, group } = categoryStyleOf(category.slug);
   return (
     <Tooltip
-      interactive={!nameOnly}
       placement="side"
       mount="open"
-      role={nameOnly ? "tooltip" : "dialog"}
-      label={nameOnly ? undefined : `${category.name}: heroes`}
       tipClassName={
         nameOnly
           ? "info-chip__tip"
-          : `perk-tip perk-tip--interactive category-tip category-tip--${group}`
+          : `perk-tip category-tip category-tip--${group}`
       }
       openTipClassName={nameOnly ? "info-chip__tip--open" : undefined}
       content={

@@ -148,8 +148,7 @@ export function useFloatingTip(
     if (!open || !trigger || !tip) {
       return;
     }
-    const alignTarget = trigger.closest<HTMLElement>("[data-tip-anchor]");
-    const anchor = (alignTarget ?? trigger).getBoundingClientRect();
+    const anchor = trigger.getBoundingClientRect();
     const tipBox = tip.getBoundingClientRect();
     if (placement === "side") {
       const roomRight =
@@ -173,9 +172,7 @@ export function useFloatingTip(
         return;
       }
     }
-    const tipWidth = alignTarget
-      ? Math.max(tipBox.width, anchor.width)
-      : tipBox.width;
+    const tipWidth = tipBox.width;
     const fitsBelow =
       anchor.bottom + triggerGap + tipBox.height <=
       window.innerHeight - VIEWPORT_MARGIN;
@@ -189,7 +186,6 @@ export function useFloatingTip(
     setStyle({
       top,
       left: Math.max(VIEWPORT_MARGIN, left),
-      minWidth: alignTarget ? anchor.width : undefined,
     });
   }, [open, triggerGap, placement]);
 
@@ -234,7 +230,7 @@ export function useFloatingTip(
     tipRef,
     triggerProps: {
       onMouseEnter: show,
-      onMouseLeave: hideSoon,
+      onMouseLeave: interactive ? hideSoon : hide,
       onFocus: show,
       onBlur: onTriggerBlur,
       onKeyDown: onTriggerKeyDown,

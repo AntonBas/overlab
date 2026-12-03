@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
 import type {
   CategoryMatchup,
@@ -6,7 +5,6 @@ import type {
   HeroCategory,
 } from "../../../types/hero";
 import { CATEGORY_GROUP_LABELS, categoryStyleOf } from "../utils/categoryStyle";
-import { countersPath } from "../utils/relationPaths";
 import { TipNote } from "./TipNote";
 
 const MATCHUP_LABELS: Record<CategoryMatchupType, string> = {
@@ -58,14 +56,13 @@ export function CategoryTip({ category, matchup }: CategoryTipProps) {
       </span>
       <span className="category-tip__heroes">
         {category.heroes.slice(0, VISIBLE_HEROES).map((hero) => (
-          <Link
+          <span
             key={hero.slug}
             className={`category-tip__hero category-tip__hero--${hero.role.toLowerCase()}`}
-            to={countersPath(hero.slug)}
           >
             <HeroPortrait name={hero.name} url={hero.portraitUrl} size={24} />
             {hero.name}
-          </Link>
+          </span>
         ))}
         {hiddenHeroes > 0 && (
           <span className="category-tip__more">+{hiddenHeroes}</span>
