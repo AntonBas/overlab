@@ -1,4 +1,3 @@
-import { CollectedAt } from "../../../components/ui/CollectedAt";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { ErrorMessage } from "../../../components/ui/ErrorMessage";
 import { HeroHighlights } from "../../../components/ui/HeroHighlights";
@@ -47,7 +46,6 @@ export function StatsPage() {
         subtitle={
           snapshot ? (
             <>
-              Checked <CollectedAt value={snapshot.capturedAt} />.{" "}
               <DataFreshness
                 queue={filters.queue}
                 tier={filters.tier}

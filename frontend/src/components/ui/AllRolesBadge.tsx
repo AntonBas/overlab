@@ -1,10 +1,15 @@
 import { AllItemsIcon } from "./AllItemsIcon";
 
-export function AllRolesBadge({ label }: { label: string }) {
+interface AllRolesBadgeProps {
+  label: string;
+  compact?: boolean;
+}
+
+export function AllRolesBadge({ label, compact = false }: AllRolesBadgeProps) {
   return (
     <span className="role-badge">
       <AllItemsIcon />
-      {label}
+      {compact ? <span className="visually-hidden">{label}</span> : label}
     </span>
   );
 }

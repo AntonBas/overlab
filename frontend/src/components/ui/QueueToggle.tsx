@@ -11,7 +11,11 @@ interface QueueToggleProps {
 
 export function QueueToggle({ value, onChange }: QueueToggleProps) {
   return (
-    <div className="segmented" role="group" aria-label="Game mode">
+    <div
+      className="segmented segmented--pill"
+      role="group"
+      aria-label="Game mode"
+    >
       {QUEUES.map((queue) => (
         <button
           key={queue}

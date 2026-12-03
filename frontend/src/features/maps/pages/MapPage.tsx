@@ -24,7 +24,11 @@ import {
 import { MAP_PLACEHOLDER_URL } from "../../../utils/modes";
 import { SEARCH_PARAMS, useUrlParam } from "../../../hooks/useUrlParam";
 import { matchesName } from "../../../utils/search";
-import { MAP_MODE_LABELS, TIER_LABELS } from "../../../utils/format";
+import {
+  MAP_MODE_LABELS,
+  ROLE_LABELS,
+  TIER_LABELS,
+} from "../../../utils/format";
 import { fetchGuides } from "../../guides";
 import { mapPageDescription, mapPageTitle } from "../utils/mapSeo";
 import { FavoriteButton } from "../../personal";
@@ -182,6 +186,33 @@ export function MapPage() {
         </div>
         <FiltersPanel>
           <div className="filters">
+            <div className="segmented" role="group" aria-label="Role">
+              <button
+                type="button"
+                className={clsx("segmented__item", {
+                  "segmented__item--active": filters.role === null,
+                })}
+                aria-pressed={filters.role === null}
+                title="All roles"
+                onClick={() => update({ role: null })}
+              >
+                <AllRolesBadge label="All roles" compact />
+              </button>
+              {ROLES.map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  className={clsx("segmented__item", {
+                    "segmented__item--active": filters.role === role,
+                  })}
+                  aria-pressed={filters.role === role}
+                  title={ROLE_LABELS[role]}
+                  onClick={() => update({ role })}
+                >
+                  <RoleBadge role={role} compact />
+                </button>
+              ))}
+            </div>
             {!isQuickPlay(filters) && (
               <RankFilter
                 value={filters.tier}
@@ -198,31 +229,6 @@ export function MapPage() {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
-            <div className="segmented" role="group" aria-label="Role">
-              <button
-                type="button"
-                className={clsx("segmented__item", {
-                  "segmented__item--active": filters.role === null,
-                })}
-                aria-pressed={filters.role === null}
-                onClick={() => update({ role: null })}
-              >
-                <AllRolesBadge label="All roles" />
-              </button>
-              {ROLES.map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  className={clsx("segmented__item", {
-                    "segmented__item--active": filters.role === role,
-                  })}
-                  aria-pressed={filters.role === role}
-                  onClick={() => update({ role })}
-                >
-                  <RoleBadge role={role} />
-                </button>
-              ))}
-            </div>
           </div>
         </FiltersPanel>
         {stats.loading && <TableSkeleton label="Loading statistics" />}

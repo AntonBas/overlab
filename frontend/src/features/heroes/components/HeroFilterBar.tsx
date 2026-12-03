@@ -3,6 +3,7 @@ import { AllRolesBadge } from "../../../components/ui/AllRolesBadge";
 import { FiltersPanel } from "../../../components/ui/FiltersPanel";
 import { RoleBadge } from "../../../components/ui/RoleBadge";
 import type { HeroRole } from "../../../types/hero";
+import { ROLE_LABELS } from "../../../utils/format";
 import { FavoritesFilterButton } from "../../personal";
 import { ROLES } from "../../stats";
 
@@ -26,15 +27,6 @@ export function HeroFilterBar({
   return (
     <FiltersPanel>
       <div className="filters">
-        <label className="field">
-          <span className="field__label">Hero</span>
-          <input
-            type="search"
-            value={query}
-            placeholder="Search by name"
-            onChange={(event) => onQueryChange(event.target.value)}
-          />
-        </label>
         <div className="field">
           <span className="field__label">Role</span>
           <div className="segmented" role="group" aria-label="Role">
@@ -46,17 +38,27 @@ export function HeroFilterBar({
                   "segmented__item--active": role === value,
                 })}
                 aria-pressed={role === value}
+                title={value ? ROLE_LABELS[value] : "All roles"}
                 onClick={() => onRoleChange(value)}
               >
                 {value ? (
-                  <RoleBadge role={value} />
+                  <RoleBadge role={value} compact />
                 ) : (
-                  <AllRolesBadge label="All" />
+                  <AllRolesBadge label="All" compact />
                 )}
               </button>
             ))}
           </div>
         </div>
+        <label className="field">
+          <span className="field__label">Hero</span>
+          <input
+            type="search"
+            value={query}
+            placeholder="Search by name"
+            onChange={(event) => onQueryChange(event.target.value)}
+          />
+        </label>
         <FavoritesFilterButton
           active={onlyFavorites}
           onToggle={() => onOnlyFavoritesChange(!onlyFavorites)}

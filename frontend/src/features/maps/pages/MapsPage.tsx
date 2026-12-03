@@ -95,15 +95,6 @@ export function MapsPage() {
         <>
           <FiltersPanel>
             <div className="filters">
-              <label className="field">
-                <span className="field__label">Map</span>
-                <input
-                  type="search"
-                  value={search}
-                  placeholder="Search by name"
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </label>
               <div className="field">
                 <span className="field__label">Mode</span>
                 <div className="segmented" role="group" aria-label="Mode">
@@ -133,6 +124,15 @@ export function MapsPage() {
                   ))}
                 </div>
               </div>
+              <label className="field">
+                <span className="field__label">Map</span>
+                <input
+                  type="search"
+                  value={search}
+                  placeholder="Search by name"
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </label>
               <FavoritesFilterButton
                 active={onlyFavorites}
                 onToggle={() => setOnlyFavorites(!onlyFavorites)}
