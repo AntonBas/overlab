@@ -126,12 +126,31 @@ export function RelationColumns({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeId, heroSlug, itemCount, itemKey, navigate, selectedIndex]);
 
+  const detailOpen =
+    requestedRelated !== undefined && selectedSlug === requestedRelated;
+
+  useEffect(() => {
+    if (!activeId || !detailOpen) {
+      return;
+    }
+    function onEscape(event: KeyboardEvent) {
+      const tipOpen = document.querySelector(
+        ".perk-tip, .ability-chip__tip--open, .info-chip__tip--open",
+      );
+      if (event.key === "Escape" && !tipOpen) {
+        navigate(relationPath(heroSlug, activeId), {
+          state: KEEP_SCROLL_STATE,
+        });
+      }
+    }
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [activeId, detailOpen, heroSlug, navigate]);
+
   if (!active) {
     return null;
   }
 
-  const detailOpen =
-    requestedRelated !== undefined && selectedSlug === requestedRelated;
   const contextLabel = `${active.label} ${heroName}`;
 
   return (

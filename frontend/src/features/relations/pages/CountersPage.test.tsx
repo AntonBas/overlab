@@ -1,5 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation, type InitialEntry } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { CountersPage } from "./CountersPage";
@@ -170,56 +169,35 @@ describe("CountersPage", () => {
     expect(rows()[0].querySelector("strong")?.textContent).toBe("Reaper");
   });
 
-  it("shows the note in a tooltip on hover", async () => {
+  it("shows only the hero name in a tooltip on hover", async () => {
     renderPage();
     await screen.findAllByText("Strong against");
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("tooltip")).toBeNull();
 
     const avatar = screen
       .getAllByRole("link", { name: "Reaper" })
       .find((link) => link.classList.contains("relation-avatar"));
     fireEvent.mouseEnter(avatar?.parentElement as Element);
 
-    const tooltip = screen.getByRole("dialog");
-    expect(tooltip).toHaveTextContent("Sleep dart stops him");
-    expect(tooltip).toHaveTextContent("Reaper");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Reaper$/);
+    expect(avatar).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/counters\/[a-z-]+\/reaper$/),
+    );
   });
 
-  it("shows a category chip with its heroes in a tooltip", async () => {
+  it("shows only the category name in a tooltip and links to its reasons", async () => {
     renderPage();
     await screen.findAllByText("Strong against");
 
     const chip = screen.getByRole("link", { name: /Dive/ });
     fireEvent.mouseEnter(chip.parentElement as Element);
 
-    const tooltip = screen.getByRole("dialog");
-    expect(tooltip).toHaveTextContent("2 heroes");
-    expect(tooltip).toHaveTextContent("Hard to peel for");
-    expect(tooltip).toHaveTextContent("Winston");
-    expect(tooltip).toHaveTextContent("Reaper");
-  });
-
-  it("lets a keyboard user reach the links of a category popover and leave it", async () => {
-    const user = userEvent.setup();
-    renderPage();
-    await screen.findAllByText("Strong against");
-
-    const chip = screen.getByRole("link", { name: /Dive/ });
-    chip.focus();
-    const popover = await screen.findByRole("dialog");
-
-    await user.tab();
-    const links = within(popover).getAllByRole("link");
-    expect(links[0]).toHaveFocus();
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-
-    await user.tab({ shift: true });
-    expect(chip).toHaveFocus();
-
-    await user.tab();
-    await user.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(chip).toHaveFocus();
+    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Dive$/);
+    expect(chip).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/counters\/[a-z-]+\/dive$/),
+    );
   });
 
   it("renders the heroes in steps so the page and its tab order stay small", async () => {

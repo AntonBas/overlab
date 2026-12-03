@@ -247,6 +247,7 @@ export function CountersPage() {
                                   <CategoryAvatar
                                     category={category}
                                     matchup={matchup}
+                                    nameOnly
                                     to={relationPath(
                                       hero.slug,
                                       column.tab,
@@ -260,8 +261,11 @@ export function CountersPage() {
                               <RelationAvatar
                                 key={relatedHero.slug}
                                 hero={relatedHero}
-                                to={`/heroes/${relatedHero.slug}`}
-                                tab={column.tab}
+                                to={relationPath(
+                                  hero.slug,
+                                  column.tab,
+                                  relatedHero.slug,
+                                )}
                               />
                             ))}
                             {hiddenCount > 0 && (
