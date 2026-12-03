@@ -122,7 +122,7 @@ class AuditIntegrationTest {
         assertThat(create.getChanges()).containsEntry("name", "Audit Perk").containsEntry("slot", "MAJOR");
 
         AuditLog update = entry(AuditAction.UPDATE);
-        assertThat(update.getChanges()).containsOnlyKeys("recommendation");
+        assertThat(update.getChanges()).containsOnlyKeys("recommendation", "about");
         assertThat(update.getChanges().get("recommendation")).isEqualTo(Map.of("from", "RECOMMENDED", "to", "AVOID"));
 
         mockMvc.perform(get("/api/admin/audit").cookie(adminCookie).param("actorId", String.valueOf(adminId)))
