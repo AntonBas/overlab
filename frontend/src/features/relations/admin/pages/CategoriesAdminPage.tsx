@@ -377,7 +377,12 @@ export function CategoriesAdminPage() {
             emptyMessage="No categories yet."
             columns={[
               { header: "Name", render: (category) => category.name },
-              { header: "Slug", render: (category) => category.slug },
+              {
+                header: "Address",
+                render: (category) => (
+                  <span className="muted">{category.slug}</span>
+                ),
+              },
               {
                 header: "Heroes",
                 render: (category) => category.heroSlugs.length,

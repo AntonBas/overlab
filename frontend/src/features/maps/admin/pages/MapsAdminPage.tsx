@@ -1,6 +1,7 @@
 import { RowAction, RowActions } from "../../../../components/admin/RowActions";
 import { useState, type FormEvent } from "react";
 import { ErrorMessage } from "../../../../components/ui/ErrorMessage";
+import { ModeIcon } from "../../../../components/ui/ModeIcon";
 import { PageHeader } from "../../../../components/ui/PageHeader";
 import { Spinner } from "../../../../components/ui/Spinner";
 import { Thumbnail } from "../../../../components/ui/Thumbnail";
@@ -16,6 +17,7 @@ import {
   uploadMapImage,
 } from "../api/mapsAdminApi";
 import { DataTable } from "../../../../components/admin/DataTable";
+import { TableSearch } from "../../../../components/admin/TableSearch";
 import { Drawer } from "../../../../components/admin/Drawer";
 import { SelectField } from "../../../../components/admin/Fields";
 import { ImageUploadField } from "../../../../components/admin/ImageUploadField";
@@ -106,12 +108,22 @@ function MapForm({
 export function MapsAdminPage() {
   usePageTitle("Admin: maps");
   const maps = useFetch(fetchAdminMaps, []);
+  const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const selected = maps.data?.find((map) => map.slug === editing) ?? null;
 
   return (
     <>
-      <PageHeader title="Maps" />
+      <PageHeader
+        title="Maps"
+        actions={
+          <TableSearch
+            label="Search maps"
+            value={search}
+            onChange={setSearch}
+          />
+        }
+      />
       {maps.loading && <Spinner label="Loading maps" />}
       {maps.error && (
         <ErrorMessage failure={maps.error} onRetry={maps.reload} />
@@ -121,7 +133,7 @@ export function MapsAdminPage() {
           rows={maps.data}
           rowKey={(map) => map.slug}
           pageSize={15}
-          searchLabel="Search maps"
+          query={search}
           matches={(map, query) => matchesName(map.name, query)}
           columns={[
             {
@@ -136,7 +148,14 @@ export function MapsAdminPage() {
             {
               header: "Mode",
               render: (map) =>
-                map.mode ? MAP_MODE_LABELS[map.mode] : "Unknown",
+                map.mode ? (
+                  <span className="admin__mode">
+                    <ModeIcon mode={map.mode} />
+                    {MAP_MODE_LABELS[map.mode]}
+                  </span>
+                ) : (
+                  "Unknown"
+                ),
             },
             {
               header: "",

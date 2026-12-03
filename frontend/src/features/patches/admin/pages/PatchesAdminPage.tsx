@@ -22,7 +22,7 @@ import { TextAreaField } from "../../../../components/admin/Fields";
 import { StatusMessage } from "../../../../components/admin/StatusMessage";
 import { useAdminForm } from "../../../../components/admin/useAdminForm";
 import { useSave } from "../../../../components/admin/useSave";
-import { formatDateTime } from "../../../../utils/format";
+import { formatPatchDate } from "../../../../utils/format";
 
 function toLocalInput(iso: string): string {
   const date = new Date(iso);
@@ -160,19 +160,7 @@ export function PatchesAdminPage() {
 
   return (
     <>
-      <PageHeader
-        title="Patches"
-        actions={
-          <button
-            type="button"
-            className="button button--ghost"
-            disabled={importing.saving}
-            onClick={() => void importFromBlizzard()}
-          >
-            Import from Blizzard
-          </button>
-        }
-      />
+      <PageHeader title="Patches" />
       <StatusMessage error={importing.error} />
       <StatusMessage error={removal.error} />
       {patches.loading && <Spinner label="Loading patches" />}
@@ -182,14 +170,24 @@ export function PatchesAdminPage() {
       {patches.data && (
         <DataTable
           toolbar={
-            <button
-              type="button"
-              className="button"
-              onClick={() => setEditing("new")}
-            >
-              <Plus size={16} aria-hidden="true" />
-              New patch
-            </button>
+            <>
+              <button
+                type="button"
+                className="button button--ghost"
+                disabled={importing.saving}
+                onClick={() => void importFromBlizzard()}
+              >
+                Import from Blizzard
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => setEditing("new")}
+              >
+                <Plus size={16} aria-hidden="true" />
+                New patch
+              </button>
+            </>
           }
           rows={patches.data}
           rowKey={(patch) => patch.id}
@@ -206,7 +204,7 @@ export function PatchesAdminPage() {
               header: "Released",
               render: (patch) => (
                 <span className="nowrap">
-                  {formatDateTime(patch.releasedAt)}
+                  {formatPatchDate(patch.releasedAt)}
                 </span>
               ),
             },

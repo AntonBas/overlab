@@ -3,13 +3,14 @@ import { useState, type FormEvent } from "react";
 import { ErrorMessage } from "../../../../components/ui/ErrorMessage";
 import { HeroPortrait } from "../../../../components/ui/HeroPortrait";
 import { PageHeader } from "../../../../components/ui/PageHeader";
+import { RoleBadge } from "../../../../components/ui/RoleBadge";
 import { Spinner } from "../../../../components/ui/Spinner";
 import { matchesName } from "../../../../utils/search";
 import { useFetch } from "../../../../hooks/useFetch";
 import { usePageTitle } from "../../../../hooks/usePageTitle";
-import { ROLE_LABELS } from "../../../../utils/format";
 import { fetchAdminHeroes, updateHero } from "../api/heroesAdminApi";
 import { DataTable } from "../../../../components/admin/DataTable";
+import { TableSearch } from "../../../../components/admin/TableSearch";
 import { Drawer } from "../../../../components/admin/Drawer";
 import {
   CheckboxField,
@@ -107,12 +108,22 @@ function HeroForm({
 export function HeroesAdminPage() {
   usePageTitle("Admin: heroes");
   const heroes = useFetch(fetchAdminHeroes, []);
+  const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const selected = heroes.data?.find((hero) => hero.slug === editing) ?? null;
 
   return (
     <>
-      <PageHeader title="Heroes" />
+      <PageHeader
+        title="Heroes"
+        actions={
+          <TableSearch
+            label="Search heroes"
+            value={search}
+            onChange={setSearch}
+          />
+        }
+      />
       {heroes.loading && <Spinner label="Loading heroes" />}
       {heroes.error && (
         <ErrorMessage failure={heroes.error} onRetry={heroes.reload} />
@@ -122,7 +133,7 @@ export function HeroesAdminPage() {
           rows={heroes.data}
           rowKey={(hero) => hero.slug}
           pageSize={15}
-          searchLabel="Search heroes"
+          query={search}
           matches={(hero, query) => matchesName(hero.name, query)}
           columns={[
             {
@@ -134,7 +145,10 @@ export function HeroesAdminPage() {
                 </span>
               ),
             },
-            { header: "Role", render: (hero) => ROLE_LABELS[hero.role] },
+            {
+              header: "Role",
+              render: (hero) => <RoleBadge role={hero.role} />,
+            },
             {
               header: "Status",
               render: (hero) => (

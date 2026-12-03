@@ -6,7 +6,6 @@ import { PageHeader } from "../../../../components/ui/PageHeader";
 import { Spinner } from "../../../../components/ui/Spinner";
 import { useFetch } from "../../../../hooks/useFetch";
 import { usePageTitle } from "../../../../hooks/usePageTitle";
-import { humanize } from "../../../../utils/format";
 import {
   createRelation,
   deleteRelation,
@@ -143,6 +142,11 @@ function RelationForm({
   );
 }
 
+const RELATION_PHRASES: Record<RelationType, string> = {
+  COUNTER: "is strong against",
+  SYNERGY: "works well with",
+};
+
 export function RelationsAdminPage() {
   usePageTitle("Admin: counters and synergies");
   const heroes = useHeroOptions();
@@ -181,7 +185,7 @@ export function RelationsAdminPage() {
   return (
     <>
       <PageHeader title="Counters and synergies" />
-      <div className="table-search">
+      <div className="table-search filters">
         {heroes.data && (
           <HeroSelect
             label="Filter by hero"
@@ -213,7 +217,6 @@ export function RelationsAdminPage() {
           rowKey={(relation) => relation.id}
           emptyMessage="No relations yet."
           columns={[
-            { header: "Type", render: (relation) => humanize(relation.type) },
             {
               header: "Hero",
               render: (relation) =>
@@ -222,6 +225,16 @@ export function RelationsAdminPage() {
                 ) : (
                   relation.heroSlug
                 ),
+            },
+            {
+              header: "Relation",
+              render: (relation) => (
+                <span
+                  className={`relation-kind relation-kind--${relation.type.toLowerCase()}`}
+                >
+                  {RELATION_PHRASES[relation.type]}
+                </span>
+              ),
             },
             {
               header: "Related hero",
