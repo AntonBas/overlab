@@ -374,6 +374,24 @@ ul {
   color: var(--text);
 }
 
+.filters .field:has(> .button) .button {
+  background: var(--surface-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.filters .field:has(> .button) .button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.filters .field:has(> .button) .button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
 .filters .favorites-filter__text {
   position: absolute;
   width: 1px;
@@ -1199,33 +1217,6 @@ input[type="range"] {
 
 .perk-tip--interactive::after {
   top: 100%;
-}
-
-.perk-tip__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.perk-tip__title {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-}
-
-.perk-tip__title strong {
-  font-size: var(--font-size-lg);
-  line-height: 1.2;
-}
-
-.perk-tip__title .tag {
-  padding: 1px var(--space-6);
-  font-size: var(--font-size-2xs);
-}
-
-.perk-tip__text {
-  color: var(--muted);
 }
 
 @keyframes perk-tip-in {
