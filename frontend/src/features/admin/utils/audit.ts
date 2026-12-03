@@ -11,24 +11,14 @@ export function splitWords(identifier: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-export function describeActor(
+export function actorLabel(
   actorId: number | null,
-  actorRole: string | null,
   actorName: string | null = null,
 ): string {
   if (actorId === null) {
     return "System";
   }
-  const label = actorName ?? `User #${actorId}`;
-  return actorRole ? `${label} (${humanize(actorRole)})` : label;
-}
-
-export function describeEntity(
-  entityType: string,
-  entityId: string | null,
-): string {
-  const name = splitWords(entityType);
-  return entityId ? `${name} #${entityId}` : name;
+  return actorName ?? `User #${actorId}`;
 }
 
 export function formatAuditValue(value: unknown): string {

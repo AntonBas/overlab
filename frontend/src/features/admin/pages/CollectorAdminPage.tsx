@@ -4,7 +4,6 @@ import { PageHeader } from "../../../components/ui/PageHeader";
 import { Spinner } from "../../../components/ui/Spinner";
 import { useFetch } from "../../../hooks/useFetch";
 import { usePageTitle } from "../../../hooks/usePageTitle";
-import { formatDateTime, humanize } from "../../../utils/format";
 import {
   fetchCollectorJobs,
   fetchCollectorRuns,
@@ -15,37 +14,12 @@ import { DataTable } from "../../../components/admin/DataTable";
 import { StatusBadge } from "../../../components/admin/StatusBadge";
 import { StatusMessage } from "../../../components/admin/StatusMessage";
 import { useSave } from "../../../components/admin/useSave";
-import type { CollectorJob, CollectorRunStatus } from "../types";
+import { CollectorRuns } from "../components/CollectorRuns";
+import type { CollectorJob } from "../types";
 import { describeCron, describeInterval } from "../utils/cron";
 import { splitWords } from "../utils/audit";
 
 const POLL_INTERVAL_MS = 3000;
-
-const STATUS_TONES: Record<
-  CollectorRunStatus,
-  "good" | "bad" | "warning" | "info"
-> = {
-  SUCCESS: "good",
-  FAILED: "bad",
-  PARTIAL: "warning",
-  RUNNING: "info",
-};
-
-function formatDuration(startedAt: string, finishedAt: string | null): string {
-  if (!finishedAt) {
-    return "running";
-  }
-  const seconds = Math.max(
-    0,
-    Math.round(
-      (new Date(finishedAt).getTime() - new Date(startedAt).getTime()) / 1000,
-    ),
-  );
-  if (seconds < 60) {
-    return `${seconds} s`;
-  }
-  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
-}
 
 export function CollectorAdminPage() {
   usePageTitle("Admin: collector");
@@ -97,7 +71,7 @@ export function CollectorAdminPage() {
           columns={[
             { header: "Job", render: (job) => splitWords(job.name) },
             {
-              header: "Schedule",
+              header: "When it runs",
               render: (job) => {
                 if (!job.cron) {
                   return (
@@ -115,19 +89,11 @@ export function CollectorAdminPage() {
                   );
                 }
                 const description = describeCron(job.cron);
-                return description ? (
-                  <>
-                    {description}
-                    <br />
-                    <code className="muted">{job.cron}</code>
-                  </>
-                ) : (
-                  <code>{job.cron}</code>
-                );
+                return description ?? <code>{job.cron}</code>;
               },
             },
             {
-              header: "Enabled",
+              header: "State",
               render: (job) => (
                 <StatusBadge
                   value={job.enabled ? "Enabled" : "Disabled"}
@@ -157,59 +123,7 @@ export function CollectorAdminPage() {
       {runs.error && (
         <ErrorMessage failure={runs.error} onRetry={runs.reload} />
       )}
-      {runs.data && (
-        <DataTable
-          rows={runs.data}
-          rowKey={(run) => run.id}
-          emptyMessage="No runs yet."
-          columns={[
-            {
-              header: "Job",
-              render: (run) => (
-                <>
-                  {splitWords(run.jobName)}
-                  <br />
-                  <span className="muted">{humanize(run.trigger)}</span>
-                </>
-              ),
-            },
-            {
-              header: "Status",
-              render: (run) => (
-                <StatusBadge
-                  value={run.status}
-                  tone={STATUS_TONES[run.status]}
-                />
-              ),
-            },
-            {
-              header: "Started",
-              render: (run) => (
-                <span className="nowrap">
-                  {formatDateTime(run.startedAt)}
-                  <br />
-                  <span className="muted">
-                    {formatDuration(run.startedAt, run.finishedAt)}
-                  </span>
-                </span>
-              ),
-            },
-            {
-              header: "Requests",
-              render: (run) =>
-                `${run.requestsTotal - run.requestsFailed}/${run.requestsTotal}`,
-            },
-            { header: "Rows saved", render: (run) => run.rowsSaved },
-            {
-              header: "Error",
-              render: (run) =>
-                run.errorSummary && (
-                  <span className="table__error">{run.errorSummary}</span>
-                ),
-            },
-          ]}
-        />
-      )}
+      {runs.data && <CollectorRuns runs={runs.data} />}
       {confirming && (
         <ConfirmDialog
           title="Run collector"

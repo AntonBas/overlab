@@ -1,8 +1,22 @@
 import { screen } from "@testing-library/react";
 import { axe } from "vitest-axe";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderWithRouter } from "../../../test/render";
 import { ADMIN_SECTIONS } from "../components/adminSections";
+vi.mock("../api/adminApi", () => ({
+  fetchAuditLog: vi.fn().mockResolvedValue({
+    content: [],
+    page: 0,
+    size: 25,
+    totalElements: 0,
+    totalPages: 1,
+  }),
+  fetchCollectorRuns: vi.fn().mockResolvedValue([]),
+}));
+vi.mock("../../feedback/admin/api/feedbackAdminApi", () => ({
+  fetchFeedback: vi.fn().mockResolvedValue([]),
+}));
+
 import { AdminHomePage } from "./AdminHomePage";
 
 describe("AdminHomePage", () => {

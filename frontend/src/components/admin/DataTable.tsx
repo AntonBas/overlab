@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { EmptyState } from "../ui/EmptyState";
 import { Pagination } from "./Pagination";
+import { rangeSummary } from "./rangeSummary";
 
 export interface Column<T> {
   header: string;
@@ -14,6 +15,7 @@ interface DataTableProps<T> {
   pageSize?: number;
   emptyMessage?: string;
   searchLabel?: string;
+  query?: string;
   matches?: (row: T, query: string) => boolean;
   toolbar?: ReactNode;
 }
@@ -25,12 +27,17 @@ export function DataTable<T>({
   pageSize = 10,
   emptyMessage = "Nothing here yet.",
   searchLabel,
+  query: externalQuery,
   matches,
   toolbar,
 }: DataTableProps<T>) {
   const [requestedPage, setPage] = useState(0);
-  const [query, setQuery] = useState("");
-  const searchable = searchLabel !== undefined && matches !== undefined;
+  const [ownQuery, setQuery] = useState("");
+  const external = externalQuery !== undefined;
+  const query = externalQuery ?? ownQuery;
+  const ownSearch = searchLabel !== undefined && !external;
+  const searchable =
+    matches !== undefined && (searchLabel !== undefined || external);
   const filtered =
     searchable && query.trim() !== ""
       ? rows.filter((row) => matches(row, query))
@@ -51,9 +58,9 @@ export function DataTable<T>({
 
   return (
     <>
-      {(searchable || toolbar) && (
-        <div className="table-search">
-          {searchable && (
+      {(ownSearch || toolbar) && (
+        <div className="table-search filters">
+          {ownSearch && (
             <>
               <input
                 type="search"
@@ -65,9 +72,6 @@ export function DataTable<T>({
                   setPage(0);
                 }}
               />
-              <span className="muted table-count">
-                {filtered.length} of {rows.length}
-              </span>
             </>
           )}
           {toolbar && <div className="table-search__action">{toolbar}</div>}
@@ -103,7 +107,16 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onChange={setPage}
+        summary={
+          (searchable || totalPages > 1) && filtered.length > 0
+            ? rangeSummary(page, pageSize, visible.length, filtered.length)
+            : undefined
+        }
+      />
     </>
   );
 }

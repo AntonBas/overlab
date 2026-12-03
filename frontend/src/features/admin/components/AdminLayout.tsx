@@ -1,5 +1,12 @@
 import clsx from "clsx";
-import { useCallback, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { useNoIndex } from "../../../hooks/useNoIndex";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LEAVE_WARNING } from "../../../components/admin/unsavedChanges";
@@ -22,6 +29,13 @@ export function AdminLayout() {
 
   useNoIndex();
 
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    menu.current
+      ?.querySelector(".admin__link--active")
+      ?.scrollIntoView?.({ block: "nearest", inline: "center" });
+  }, [location.pathname]);
+
   const current = ADMIN_SECTIONS.find((section) =>
     location.pathname.startsWith(section.to),
   );
@@ -34,7 +48,7 @@ export function AdminLayout() {
 
   return (
     <div className="admin">
-      <nav className="admin__menu" aria-label="Admin">
+      <nav className="admin__menu" aria-label="Admin" ref={menu}>
         <ul>
           {ADMIN_SECTIONS.map((section) => (
             <li key={section.to}>

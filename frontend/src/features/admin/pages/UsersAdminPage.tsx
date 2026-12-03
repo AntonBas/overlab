@@ -13,8 +13,10 @@ import { formatDateTime, humanize } from "../../../utils/format";
 import { useAuth } from "../../auth";
 import { fetchAdminUsers, setUserEnabled, setUserRole } from "../api/adminApi";
 import { ConfirmDialog } from "../../../components/admin/ConfirmDialog";
+import { FilterPopover } from "../../../components/admin/FilterPopover";
 import { SelectField } from "../../../components/admin/Fields";
 import { Pagination } from "../../../components/admin/Pagination";
+import { rangeSummary } from "../../../components/admin/rangeSummary";
 import { StatusMessage } from "../../../components/admin/StatusMessage";
 import { useSave } from "../../../components/admin/useSave";
 import { StatusBadge } from "../../../components/admin/StatusBadge";
@@ -54,6 +56,9 @@ export function UsersAdminPage() {
     entry: AdminUser;
     role: AdminUser["role"];
   } | null>(null);
+  const hiddenActive = [filters.emailVerified, filters.provider].filter(
+    Boolean,
+  ).length;
   const query = useDebouncedValue(filters.query, 350);
   const sorting = SORTS[filters.sort] ?? SORTS.newest;
   const appliedFilters = useMemo(
@@ -143,7 +148,7 @@ export function UsersAdminPage() {
   return (
     <>
       <PageHeader title="Users" />
-      <div className="filters filters--compact">
+      <div className="admin-filters">
         <FormField
           label="Search"
           name="query"
@@ -172,28 +177,30 @@ export function UsersAdminPage() {
           <option value="true">Active</option>
           <option value="false">Blocked</option>
         </SelectField>
+        <FilterPopover label="More filters" count={hiddenActive}>
+          <SelectField
+            label="Email"
+            name="emailVerified"
+            value={filters.emailVerified}
+            onChange={(event) => change("emailVerified", event.target.value)}
+          >
+            <option value="">Any</option>
+            <option value="true">Verified</option>
+            <option value="false">Not verified</option>
+          </SelectField>
+          <SelectField
+            label="Sign-in"
+            name="provider"
+            value={filters.provider}
+            onChange={(event) => change("provider", event.target.value)}
+          >
+            <option value="">Any</option>
+            <option value="LOCAL">Local</option>
+            <option value="GOOGLE">Google</option>
+          </SelectField>
+        </FilterPopover>
         <SelectField
-          label="Email"
-          name="emailVerified"
-          value={filters.emailVerified}
-          onChange={(event) => change("emailVerified", event.target.value)}
-        >
-          <option value="">Any</option>
-          <option value="true">Verified</option>
-          <option value="false">Not verified</option>
-        </SelectField>
-        <SelectField
-          label="Sign-in"
-          name="provider"
-          value={filters.provider}
-          onChange={(event) => change("provider", event.target.value)}
-        >
-          <option value="">Any</option>
-          <option value="LOCAL">Local</option>
-          <option value="GOOGLE">Google</option>
-        </SelectField>
-        <SelectField
-          label="Sort by"
+          label="Sort"
           name="sort"
           value={filters.sort}
           onChange={(event) => change("sort", event.target.value)}
@@ -307,6 +314,16 @@ export function UsersAdminPage() {
           page={page}
           totalPages={users.data.totalPages}
           onChange={setPage}
+          summary={
+            users.data.content.length > 0
+              ? rangeSummary(
+                  page,
+                  users.data.size,
+                  users.data.content.length,
+                  users.data.totalElements,
+                )
+              : undefined
+          }
         />
       )}
       {pending && (
