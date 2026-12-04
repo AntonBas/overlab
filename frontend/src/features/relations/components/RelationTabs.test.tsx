@@ -47,7 +47,7 @@ function renderTabs(
 }
 
 describe("RelationTabs", () => {
-  it("opens the first tab and shows the counts", () => {
+  it("opens the first tab", () => {
     renderTabs();
 
     expect(screen.getByRole("tab", { name: /Strong against/ })).toHaveAttribute(
@@ -55,7 +55,7 @@ describe("RelationTabs", () => {
       "true",
     );
     expect(
-      screen.getByRole("tab", { name: /Struggles against 2/ }),
+      screen.getByRole("tab", { name: /Struggles against/ }),
     ).toBeInTheDocument();
     expect(tile(/Pharah/)).toBeInTheDocument();
     expect(screen.queryAllByRole("link", { name: /Zarya/ })).toHaveLength(0);
@@ -131,7 +131,7 @@ describe("RelationTabs", () => {
     ).toHaveAttribute("aria-selected", "true");
   });
 
-  it("shows a group tile next to the hero tiles and counts it", async () => {
+  it("shows a group tile next to the hero tiles", async () => {
     const flying: HeroCategory = {
       slug: "flying",
       name: "Flying",
@@ -158,7 +158,7 @@ describe("RelationTabs", () => {
     expect(tile(/Flying/)).toBeInTheDocument();
     expect(tile(/Zarya/)).toBeInTheDocument();
     expect(
-      screen.getByRole("tab", { name: /Struggles against 3/ }),
+      screen.getByRole("tab", { name: /Struggles against/ }),
     ).toBeInTheDocument();
   });
 

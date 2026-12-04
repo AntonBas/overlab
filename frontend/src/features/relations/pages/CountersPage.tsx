@@ -184,6 +184,9 @@ export function CountersPage() {
       }
     };
     update();
+    if (typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
     const observer = new ResizeObserver(update);
     observer.observe(rowsElement);
     return () => observer.disconnect();
