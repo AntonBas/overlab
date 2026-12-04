@@ -83,27 +83,6 @@ vi.mock("../api/relationsApi", () => ({
       synergies: [],
     })),
   ],
-  fetchHeroCategories: async () => ({
-    categories: [
-      {
-        slug: "dive",
-        name: "Dive",
-        description: "Heroes that jump onto the backline",
-        heroes: [
-          { slug: "winston", name: "Winston", role: "TANK", portraitUrl: null },
-          { slug: "reaper", name: "Reaper", role: "DAMAGE", portraitUrl: null },
-        ],
-      },
-    ],
-    matchups: [
-      {
-        heroSlug: "ana",
-        categorySlug: "dive",
-        type: "WEAK_AGAINST",
-        note: "Hard to peel for",
-      },
-    ],
-  }),
 }));
 
 function rows() {
@@ -183,20 +162,6 @@ describe("CountersPage", () => {
     expect(avatar).toHaveAttribute(
       "href",
       expect.stringMatching(/\/counters\/[a-z-]+\/reaper$/),
-    );
-  });
-
-  it("shows only the category name in a tooltip and links to its reasons", async () => {
-    renderPage();
-    await screen.findAllByText("Strong against");
-
-    const chip = screen.getByRole("link", { name: /Dive/ });
-    fireEvent.mouseEnter(chip.parentElement as Element);
-
-    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Dive$/);
-    expect(chip).toHaveAttribute(
-      "href",
-      expect.stringMatching(/\/counters\/[a-z-]+\/dive$/),
     );
   });
 

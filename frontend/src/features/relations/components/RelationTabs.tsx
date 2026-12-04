@@ -121,10 +121,7 @@ export function RelationTabs({
               }}
             >
               <Icon className="relation-tab__icon" aria-hidden="true" />
-              {tab.label}{" "}
-              <span className="relation-tab__count">
-                {tab.heroes.length + tab.matchups.length}
-              </span>
+              {tab.label}
             </Link>
           );
         })}

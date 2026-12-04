@@ -206,11 +206,6 @@ export function RelationColumns({
         <div className="relation-card">
           <div className="relation-card__context">
             <span>{contextLabel}</span>
-            {selectedIndex >= 0 && (
-              <span>
-                {selectedIndex + 1} of {itemCount}
-              </span>
-            )}
             <Link
               className="relation-columns__close"
               to={relationPath(heroSlug, active.id)}

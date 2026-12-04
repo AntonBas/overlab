@@ -112,14 +112,10 @@ export function HeroPage() {
   const focus = overall;
   const spots = guides.data ?? [];
   const hasMaps = (stats.data?.maps.length ?? 0) > 0;
-  const heroCategoryMatchups = categories.data?.matchups.filter(
-    (matchup) => matchup.heroSlug === slug,
-  );
   const hasRelations =
     (counters.data?.counters.length ?? 0) +
       (counters.data?.counteredBy.length ?? 0) +
-      (synergies.data?.length ?? 0) +
-      (heroCategoryMatchups?.length ?? 0) >
+      (synergies.data?.length ?? 0) >
     0;
   const navigationSections = [
     { id: "hero-statistics", label: "Statistics", visible: true },
@@ -266,8 +262,6 @@ export function HeroPage() {
             strongAgainst={counters.data.counters}
             counteredBy={counters.data.counteredBy}
             synergies={synergies.data}
-            categories={categories.data?.categories}
-            categoryMatchups={heroCategoryMatchups}
             heroName={hero.data.name}
             moreHref={`/heroes/${slug}/counters`}
           />
