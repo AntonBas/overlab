@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import type { StatsSort } from "../../../types/common";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { ErrorMessage } from "../../../components/ui/ErrorMessage";
 import { HeroHighlights } from "../../../components/ui/HeroHighlights";
@@ -19,6 +21,8 @@ import { useFilterState } from "../hooks/useFilterState";
 import { statsHighlights } from "../utils/highlights";
 import { staticSeoPage } from "../../../utils/staticSeoPages";
 
+const SECTION_TOP_GAP = 16;
+
 export function StatsPage() {
   const page = staticSeoPage("/");
   usePageTitle(page.title);
@@ -33,6 +37,30 @@ export function StatsPage() {
     keepPrevious: true,
     enabled: ready,
   });
+
+  const tableAreaRef = useRef<HTMLDivElement>(null);
+
+  function sortAndScrollToTable(sort: StatsSort) {
+    changeSort(sort);
+    const area = tableAreaRef.current;
+    if (!area) {
+      return;
+    }
+    const stickyOffset =
+      parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--header-height",
+        ),
+      ) || 0;
+    const targetTop =
+      area.getBoundingClientRect().top +
+      window.scrollY -
+      stickyOffset -
+      SECTION_TOP_GAP;
+    if (window.scrollY > targetTop) {
+      window.scrollTo({ top: targetTop });
+    }
+  }
 
   const showDelta = filters.map !== ALL_MAPS;
   const snapshot = stats.data;
@@ -80,52 +108,54 @@ export function StatsPage() {
           }
         />
       )}
-      <StatsFilters
-        filters={filters}
-        maps={maps.data ?? []}
-        onChange={update}
-        search={search}
-        onSearchChange={setSearch}
-      />
-      {stats.loading && <TableSkeleton label="Loading statistics" tall />}
-      {stats.error &&
-        (stats.error.status === 404 ? (
-          <EmptyState kind="waiting">
-            No statistics have been collected for this combination yet. Map
-            statistics are collected once a week.
-          </EmptyState>
-        ) : (
-          <ErrorMessage failure={stats.error} onRetry={stats.reload} />
-        ))}
-      {snapshot && (
-        <div
-          className={stats.stale ? "is-stale" : undefined}
-          aria-busy={stats.stale}
-        >
-          <p className="visually-hidden" role="status">
-            {stats.stale
-              ? "Updating results"
-              : `${visibleHeroes.length} heroes shown`}
-          </p>
-          {visibleHeroes.length === 0 ? (
-            <EmptyState kind="no-match">
-              No heroes match these filters.
+      <div ref={tableAreaRef} className="stats-table-area">
+        <StatsFilters
+          filters={filters}
+          maps={maps.data ?? []}
+          onChange={update}
+          search={search}
+          onSearchChange={setSearch}
+        />
+        {stats.loading && <TableSkeleton label="Loading statistics" tall />}
+        {stats.error &&
+          (stats.error.status === 404 ? (
+            <EmptyState kind="waiting">
+              No statistics have been collected for this combination yet. Map
+              statistics are collected once a week.
             </EmptyState>
           ) : (
-            <StatsTable
-              heroes={visibleHeroes}
-              showBan={!isQuickPlay(filters)}
-              showDelta={showDelta}
-              sort={filters.sort}
-              direction={filters.direction}
-              onSort={changeSort}
-              heroLinkSuffix={
-                filters.queue === "QUICK_PLAY" ? "?queue=quick_play" : ""
-              }
-            />
-          )}
-        </div>
-      )}
+            <ErrorMessage failure={stats.error} onRetry={stats.reload} />
+          ))}
+        {snapshot && (
+          <div
+            className={stats.stale ? "is-stale" : undefined}
+            aria-busy={stats.stale}
+          >
+            <p className="visually-hidden" role="status">
+              {stats.stale
+                ? "Updating results"
+                : `${visibleHeroes.length} heroes shown`}
+            </p>
+            {visibleHeroes.length === 0 ? (
+              <EmptyState kind="no-match">
+                No heroes match these filters.
+              </EmptyState>
+            ) : (
+              <StatsTable
+                heroes={visibleHeroes}
+                showBan={!isQuickPlay(filters)}
+                showDelta={showDelta}
+                sort={filters.sort}
+                direction={filters.direction}
+                onSort={sortAndScrollToTable}
+                heroLinkSuffix={
+                  filters.queue === "QUICK_PLAY" ? "?queue=quick_play" : ""
+                }
+              />
+            )}
+          </div>
+        )}
+      </div>
     </>
   );
 }

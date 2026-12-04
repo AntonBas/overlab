@@ -4,6 +4,10 @@
 #hero-perks,
 #hero-maps,
 #hero-spots,
+html:has(.hero-map-picks) {
+  overflow-anchor: none;
+}
+
 .hero-map-picks {
   scroll-margin-top: calc(var(--header-height, 0px) + 64px);
 }

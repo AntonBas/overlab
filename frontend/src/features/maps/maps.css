@@ -241,6 +241,10 @@
   font-size: var(--font-size-xl);
 }
 
+html:has(.map-statistics) {
+  overflow-anchor: none;
+}
+
 .map-statistics {
   scroll-margin-top: calc(var(--header-height, 0px) + 16px);
 }

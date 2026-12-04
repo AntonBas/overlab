@@ -33,6 +33,7 @@ import { fetchGuides } from "../../guides";
 import { mapPageDescription, mapPageTitle } from "../utils/mapSeo";
 import { FavoriteButton } from "../../personal";
 import { SpotsSection } from "../../guides";
+import type { StatsSort } from "../../../types/common";
 import { fetchStats } from "../../stats";
 import { StatsTable } from "../../stats";
 import { useCoverage } from "../../stats";
@@ -44,6 +45,7 @@ import { fetchMap, fetchMaps } from "../api/mapsApi";
 import { FiltersPanel } from "../../../components/ui/FiltersPanel";
 
 const INITIAL_HERO_ROWS = 10;
+const SECTION_TOP_GAP = 16;
 
 export function MapPage() {
   const { slug = "" } = useParams();
@@ -83,7 +85,11 @@ export function MapPage() {
     matchesName(hero.heroName, search),
   );
   const linkSuffix = isQuickPlay(filters) ? "?queue=quick_play" : "";
-  const filterKey = `${key}|${search}`;
+  const filterKey = `${JSON.stringify({
+    ...filters,
+    sort: null,
+    direction: null,
+  })}|${search}`;
   const [expandedFor, setExpandedFor] = useState<string | null>(null);
   const showAllHeroes = expandedFor === filterKey;
   const statisticsRef = useRef<HTMLElement>(null);
@@ -94,6 +100,27 @@ export function MapPage() {
     }
     wasShowingAll.current = showAllHeroes;
   }, [showAllHeroes]);
+  function sortAndScrollToSection(sort: StatsSort) {
+    changeSort(sort);
+    const section = statisticsRef.current;
+    if (!section) {
+      return;
+    }
+    const stickyOffset =
+      parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--header-height",
+        ),
+      ) || 0;
+    const targetTop =
+      section.getBoundingClientRect().top +
+      window.scrollY -
+      stickyOffset -
+      SECTION_TOP_GAP;
+    if (window.scrollY > targetTop) {
+      window.scrollTo({ top: targetTop });
+    }
+  }
   const shownHeroes = showAllHeroes
     ? visibleHeroes
     : visibleHeroes.slice(0, INITIAL_HERO_ROWS);
@@ -261,7 +288,7 @@ export function MapPage() {
                 showDelta
                 sort={filters.sort}
                 direction={filters.direction}
-                onSort={changeSort}
+                onSort={sortAndScrollToSection}
                 heroLinkSuffix={linkSuffix}
               />
             )}
