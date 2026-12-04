@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
+import { RoleBadge } from "../../../components/ui/RoleBadge";
 import type { RelatedHero } from "../../../types/hero";
 import { ROLES } from "../../stats";
 import { relationPath, type RelationTabId } from "../utils/relationPaths";
@@ -50,6 +51,13 @@ function pickBalanced(heroes: RelatedHero[], limit: number): RelatedHero[] {
   return picked.sort(
     (first, second) => ROLES.indexOf(first.role) - ROLES.indexOf(second.role),
   );
+}
+
+function roleGroups(heroes: RelatedHero[]) {
+  return ROLES.map((role) => ({
+    role,
+    heroes: heroes.filter((hero) => hero.role === role),
+  })).filter((group) => group.heroes.length > 0);
 }
 
 const ROW_ICONS: Record<RelationTabId, LucideIcon> = {
@@ -109,26 +117,40 @@ export function RelationsOverview({
                 {row.label}
               </span>
               <span className="relations-overview__heroes">
-                {pickBalanced(row.heroes, HEROES_PER_ROW).map((hero) => (
-                  <Link
-                    key={hero.slug}
-                    className={clsx(
-                      "relation-avatar",
-                      `relation-avatar--${hero.role.toLowerCase()}`,
-                    )}
-                    to={relationPath(heroSlug, row.key, hero.slug)}
-                    title={hero.name}
-                  >
-                    <span className="relation-avatar__image">
-                      <HeroPortrait
-                        name={hero.name}
-                        url={hero.portraitUrl}
-                        size={32}
-                      />
+                {roleGroups(pickBalanced(row.heroes, HEROES_PER_ROW)).map(
+                  (group) => (
+                    <span
+                      key={group.role}
+                      className="relations-overview__group"
+                    >
+                      <span className="relations-overview__role">
+                        <RoleBadge role={group.role} />
+                      </span>
+                      {group.heroes.map((hero) => (
+                        <Link
+                          key={hero.slug}
+                          className={clsx(
+                            "relation-avatar",
+                            `relation-avatar--${hero.role.toLowerCase()}`,
+                          )}
+                          to={relationPath(heroSlug, row.key, hero.slug)}
+                          title={hero.name}
+                        >
+                          <span className="relation-avatar__image">
+                            <HeroPortrait
+                              name={hero.name}
+                              url={hero.portraitUrl}
+                              size={32}
+                            />
+                          </span>
+                          <span className="relation-avatar__name">
+                            {hero.name}
+                          </span>
+                        </Link>
+                      ))}
                     </span>
-                    <span className="relation-avatar__name">{hero.name}</span>
-                  </Link>
-                ))}
+                  ),
+                )}
                 {hidden > 0 && (
                   <Link
                     className="relations-overview__more"

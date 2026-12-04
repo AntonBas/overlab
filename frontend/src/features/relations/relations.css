@@ -696,6 +696,22 @@
   align-items: center;
 }
 
+.relations-overview__group {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-right: var(--space-12);
+}
+
+.relations-overview__role {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  margin-right: var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
 .relations-overview__more {
   display: inline-flex;
   flex: none;
