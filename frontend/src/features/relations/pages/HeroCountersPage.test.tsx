@@ -81,7 +81,9 @@ describe("HeroCountersPage", () => {
     expect(
       screen.getByRole("link", { name: "Full Mauga page" }),
     ).toHaveAttribute("href", "/heroes/mauga");
-    expect(screen.getByRole("tab", { name: /Strong against/ })).toBeVisible();
+    expect(
+      screen.getByRole("region", { name: "Strong against" }),
+    ).toBeVisible();
   });
 
   it("mentions synergies when the hero has some", async () => {

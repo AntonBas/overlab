@@ -31,6 +31,7 @@
 .table-toolbar {
   display: flex;
   justify-content: flex-end;
+  gap: var(--space-8);
   margin-bottom: var(--space-12);
 }
 
@@ -215,6 +216,97 @@ body.drawer-open {
 
   .table-search__action .button {
     flex: 1;
+    justify-content: center;
+  }
+}
+
+.table-search.filters {
+  align-items: center;
+}
+
+.table-search.filters input[type="search"],
+.admin-search {
+  flex: 0 1 220px;
+  height: 34px;
+  min-height: 0;
+  padding: 0 var(--space-12) 0 32px;
+  background-color: var(--surface-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a93a6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-position: 10px 50%;
+  background-repeat: no-repeat;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: 999px;
+}
+
+.table-search.filters input[type="search"]:hover,
+.admin-search:hover {
+  border-color: var(--accent);
+}
+
+.table-search.filters input[type="search"]:focus,
+.admin-search:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.table-search.filters .table-count {
+  font-size: var(--font-size-sm);
+}
+
+.table-search.filters .hero-select {
+  min-width: 0;
+}
+
+.relation-kind {
+  display: inline-block;
+  padding: 1px var(--space-8);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kind-color) 16%, transparent);
+  color: var(--kind-color);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.relation-kind--counter {
+  --kind-color: var(--good);
+}
+
+.relation-kind--synergy {
+  --kind-color: var(--synergy);
+}
+
+.admin__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.table-search.filters input[type="search"] {
+  margin-left: auto;
+}
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+  font-size: var(--font-size-sm);
+}
+
+.table-footer .pagination {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .table-footer {
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .table-footer .pagination {
     justify-content: center;
   }
 }

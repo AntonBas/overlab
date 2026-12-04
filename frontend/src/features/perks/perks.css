@@ -188,27 +188,6 @@
   border-radius: 8px;
 }
 
-.perk-tip--recommended {
-  border-left-color: var(--good);
-}
-
-.perk-tip--avoid {
-  border-left-color: var(--bad);
-}
-
-.perk-tip__note {
-  padding-top: var(--space-12);
-  border-top: 1px solid var(--border);
-}
-
-.perk-tip__label {
-  display: block;
-  margin-bottom: var(--space-4);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--muted);
-}
-
 .hero-perks.hero-perks--backdrop {
   background-position: 90% 40%;
   background-size: cover;

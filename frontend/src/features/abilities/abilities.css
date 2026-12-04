@@ -72,12 +72,32 @@
   gap: var(--space-8);
 }
 
+.ability-chip__tip-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  object-fit: cover;
+}
+
 .ability-chip__owner-portrait {
   flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
   object-fit: cover;
+}
+
+.ability-chip__title strong {
+  font-size: var(--font-size-lg);
+  line-height: 1.2;
+}
+
+.ability-chip__description {
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 .ability-chip__title {
@@ -93,6 +113,10 @@
 }
 
 .ability-chip__owner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  align-self: flex-start;
   color: var(--muted);
   font-size: max(0.85em, var(--font-size-xs));
   text-decoration: none;
@@ -109,14 +133,15 @@
   z-index: 110;
   display: none;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-8);
   width: max-content;
-  max-width: min(280px, 80vw);
-  padding: var(--space-8) var(--space-12);
+  max-width: min(340px, 85vw);
+  padding: var(--space-12) var(--space-16);
   border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
   border-radius: var(--radius);
   background: var(--surface-2);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.5);
   color: var(--text);
   font-size: var(--font-size-md);
 }

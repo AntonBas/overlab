@@ -8,27 +8,39 @@ interface CategoryAvatarProps {
   category: HeroCategory;
   matchup: CategoryMatchup;
   to?: string;
+  nameOnly?: boolean;
 }
 
-export function CategoryAvatar({ category, matchup, to }: CategoryAvatarProps) {
+export function CategoryAvatar({
+  category,
+  matchup,
+  to,
+  nameOnly = false,
+}: CategoryAvatarProps) {
   const { icon: Icon, group } = categoryStyleOf(category.slug);
   return (
     <Tooltip
-      interactive
+      placement="side"
       mount="open"
-      role="dialog"
-      label={`${category.name}: heroes`}
-      tipClassName={`perk-tip perk-tip--interactive category-tip category-tip--${group}`}
-      content={<CategoryTip category={category} matchup={matchup} />}
+      tipClassName={
+        nameOnly
+          ? "info-chip__tip"
+          : `perk-tip category-tip category-tip--${group}`
+      }
+      openTipClassName={nameOnly ? "info-chip__tip--open" : undefined}
+      content={
+        nameOnly ? (
+          category.name
+        ) : (
+          <CategoryTip category={category} matchup={matchup} />
+        )
+      }
     >
       {({ describedBy }) => {
         const content = (
           <>
             <span className="category-icon">
               <Icon className="category-icon__glyph" aria-hidden="true" />
-              <span className="category-icon__count">
-                {category.heroes.length}
-              </span>
             </span>
             <span className="relation-avatar__name">{category.name}</span>
           </>
@@ -39,7 +51,7 @@ export function CategoryAvatar({ category, matchup, to }: CategoryAvatarProps) {
             className={className}
             data-group={group}
             to={to}
-            title={category.name}
+            title={nameOnly ? undefined : category.name}
             aria-describedby={describedBy}
           >
             {content}
@@ -49,7 +61,7 @@ export function CategoryAvatar({ category, matchup, to }: CategoryAvatarProps) {
             type="button"
             className={className}
             data-group={group}
-            title={category.name}
+            title={nameOnly ? undefined : category.name}
             aria-describedby={describedBy}
           >
             {content}

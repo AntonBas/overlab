@@ -24,8 +24,13 @@ public class AuditService {
     }
 
     public void logUpdate(String entityType, Object entityId, Record before, Record after) {
-        Map<String, Object> changes = AuditSnapshots.diff(AuditSnapshots.of(before), AuditSnapshots.of(after));
+        Map<String, Object> afterSnapshot = AuditSnapshots.of(after);
+        Map<String, Object> changes = AuditSnapshots.diff(AuditSnapshots.of(before), afterSnapshot);
         if (!changes.isEmpty()) {
+            Map<String, Object> context = AuditSnapshots.context(afterSnapshot, changes.keySet());
+            if (!context.isEmpty()) {
+                changes.put(AuditSnapshots.CONTEXT_KEY, context);
+            }
             submit(AuditAction.UPDATE, entityType, entityId, changes, currentActor());
         }
     }

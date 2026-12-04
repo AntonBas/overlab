@@ -11,7 +11,8 @@ export function AbilityChip({ ability }: { ability: Ability }) {
       interactive
       role="dialog"
       label={`${ability.heroName}: ${ability.name}`}
-      gap={0}
+      gap={8}
+      placement="side"
       triggerClassName="ability-chip"
       tipClassName="ability-chip__tip"
       openTipClassName="ability-chip__tip--open"
@@ -19,24 +20,32 @@ export function AbilityChip({ ability }: { ability: Ability }) {
         <>
           <span className="ability-chip__header">
             <Thumbnail
-              url={ability.heroPortraitUrl}
-              width={36}
-              height={36}
-              className="ability-chip__owner-portrait"
+              url={ability.iconUrl}
+              width={44}
+              height={44}
+              className="ability-chip__tip-icon"
             />
             <span className="ability-chip__title">
+              <strong>{ability.name}</strong>
               <Link
                 className="ability-chip__owner"
                 to={`/heroes/${ability.heroSlug}`}
               >
+                <Thumbnail
+                  url={ability.heroPortraitUrl}
+                  width={18}
+                  height={18}
+                  className="ability-chip__owner-portrait"
+                />
                 {ability.heroName}
               </Link>
-              <strong>{ability.name}</strong>
             </span>
             <AbilityKey control={ability.control} />
           </span>
           {ability.description && (
-            <span>{formatAbilityDescription(ability.description)}</span>
+            <span className="ability-chip__description">
+              {formatAbilityDescription(ability.description)}
+            </span>
           )}
         </>
       }

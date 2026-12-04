@@ -83,7 +83,6 @@ describe("StatsPage", () => {
       }),
       expect.any(AbortSignal),
     );
-    expect(screen.getByText(/Checked/)).toBeInTheDocument();
   });
 
   it("filters the table by hero name without refetching", async () => {

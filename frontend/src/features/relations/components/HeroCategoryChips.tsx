@@ -25,11 +25,9 @@ export function HeroCategoryChips({
         return (
           <li key={category.slug}>
             <Tooltip
-              interactive
+              placement="side"
               mount="open"
-              role="dialog"
-              label={`${category.name}: heroes`}
-              tipClassName={`perk-tip perk-tip--interactive category-tip category-tip--${group}`}
+              tipClassName={`perk-tip category-tip category-tip--${group}`}
               content={<CategoryTip category={category} />}
             >
               {({ describedBy }) => (

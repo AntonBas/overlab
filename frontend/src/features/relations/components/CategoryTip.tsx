@@ -1,13 +1,11 @@
-import { Link } from "react-router-dom";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
 import type {
   CategoryMatchup,
   CategoryMatchupType,
   HeroCategory,
 } from "../../../types/hero";
-import { AbilityText } from "../../abilities";
 import { CATEGORY_GROUP_LABELS, categoryStyleOf } from "../utils/categoryStyle";
-import { countersPath } from "../utils/relationPaths";
+import { TipNote } from "./TipNote";
 
 const MATCHUP_LABELS: Record<CategoryMatchupType, string> = {
   STRONG_AGAINST: "Strong against",
@@ -15,23 +13,17 @@ const MATCHUP_LABELS: Record<CategoryMatchupType, string> = {
   WORKS_WITH: "Works well with",
 };
 
-const LIMITS_MARKER = /\s*Limits:\s*/;
-const REASON_MARKER = /^Why it works:\s*/;
+const VISIBLE_HEROES = 6;
 
 interface CategoryTipProps {
   category: HeroCategory;
   matchup?: CategoryMatchup;
 }
 
-function splitNote(note: string) {
-  const [reason, limits] = note.split(LIMITS_MARKER);
-  return { reason: reason.replace(REASON_MARKER, ""), limits };
-}
-
 export function CategoryTip({ category, matchup }: CategoryTipProps) {
   const { icon: Icon, group } = categoryStyleOf(category.slug);
-  const note = matchup?.note ? splitNote(matchup.note) : null;
   const heroCount = category.heroes.length;
+  const hiddenHeroes = Math.max(0, heroCount - VISIBLE_HEROES);
   return (
     <>
       <span className="category-tip__header">
@@ -58,38 +50,23 @@ export function CategoryTip({ category, matchup }: CategoryTipProps) {
           {category.description}
         </span>
       )}
-      {note && (
-        <span className="category-tip__note">
-          <span className="category-tip__section">
-            <span className="category-tip__label">Why it works</span>
-            <span>
-              <AbilityText text={note.reason} />
-            </span>
-          </span>
-          {note.limits && (
-            <span className="category-tip__section">
-              <span className="category-tip__label">Limits</span>
-              <span>
-                <AbilityText text={note.limits} />
-              </span>
-            </span>
-          )}
-        </span>
-      )}
+      {matchup?.note && <TipNote note={matchup.note} />}
       <span className="category-tip__heroes-label">
         Heroes in this category
       </span>
       <span className="category-tip__heroes">
-        {category.heroes.map((hero) => (
-          <Link
+        {category.heroes.slice(0, VISIBLE_HEROES).map((hero) => (
+          <span
             key={hero.slug}
             className={`category-tip__hero category-tip__hero--${hero.role.toLowerCase()}`}
-            to={countersPath(hero.slug)}
           >
             <HeroPortrait name={hero.name} url={hero.portraitUrl} size={24} />
             {hero.name}
-          </Link>
+          </span>
         ))}
+        {hiddenHeroes > 0 && (
+          <span className="category-tip__more">+{hiddenHeroes}</span>
+        )}
       </span>
     </>
   );

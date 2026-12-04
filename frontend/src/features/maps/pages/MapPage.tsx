@@ -24,11 +24,16 @@ import {
 import { MAP_PLACEHOLDER_URL } from "../../../utils/modes";
 import { SEARCH_PARAMS, useUrlParam } from "../../../hooks/useUrlParam";
 import { matchesName } from "../../../utils/search";
-import { MAP_MODE_LABELS, TIER_LABELS } from "../../../utils/format";
+import {
+  MAP_MODE_LABELS,
+  ROLE_LABELS,
+  TIER_LABELS,
+} from "../../../utils/format";
 import { fetchGuides } from "../../guides";
 import { mapPageDescription, mapPageTitle } from "../utils/mapSeo";
 import { FavoriteButton } from "../../personal";
 import { SpotsSection } from "../../guides";
+import type { StatsSort } from "../../../types/common";
 import { fetchStats } from "../../stats";
 import { StatsTable } from "../../stats";
 import { useCoverage } from "../../stats";
@@ -40,6 +45,7 @@ import { fetchMap, fetchMaps } from "../api/mapsApi";
 import { FiltersPanel } from "../../../components/ui/FiltersPanel";
 
 const INITIAL_HERO_ROWS = 10;
+const SECTION_TOP_GAP = 16;
 
 export function MapPage() {
   const { slug = "" } = useParams();
@@ -79,7 +85,11 @@ export function MapPage() {
     matchesName(hero.heroName, search),
   );
   const linkSuffix = isQuickPlay(filters) ? "?queue=quick_play" : "";
-  const filterKey = `${key}|${search}`;
+  const filterKey = `${JSON.stringify({
+    ...filters,
+    sort: null,
+    direction: null,
+  })}|${search}`;
   const [expandedFor, setExpandedFor] = useState<string | null>(null);
   const showAllHeroes = expandedFor === filterKey;
   const statisticsRef = useRef<HTMLElement>(null);
@@ -90,6 +100,27 @@ export function MapPage() {
     }
     wasShowingAll.current = showAllHeroes;
   }, [showAllHeroes]);
+  function sortAndScrollToSection(sort: StatsSort) {
+    changeSort(sort);
+    const section = statisticsRef.current;
+    if (!section) {
+      return;
+    }
+    const stickyOffset =
+      parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--header-height",
+        ),
+      ) || 0;
+    const targetTop =
+      section.getBoundingClientRect().top +
+      window.scrollY -
+      stickyOffset -
+      SECTION_TOP_GAP;
+    if (window.scrollY > targetTop) {
+      window.scrollTo({ top: targetTop });
+    }
+  }
   const shownHeroes = showAllHeroes
     ? visibleHeroes
     : visibleHeroes.slice(0, INITIAL_HERO_ROWS);
@@ -182,6 +213,33 @@ export function MapPage() {
         </div>
         <FiltersPanel>
           <div className="filters">
+            <div className="segmented" role="group" aria-label="Role">
+              <button
+                type="button"
+                className={clsx("segmented__item", {
+                  "segmented__item--active": filters.role === null,
+                })}
+                aria-pressed={filters.role === null}
+                title="All roles"
+                onClick={() => update({ role: null })}
+              >
+                <AllRolesBadge label="All roles" compact />
+              </button>
+              {ROLES.map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  className={clsx("segmented__item", {
+                    "segmented__item--active": filters.role === role,
+                  })}
+                  aria-pressed={filters.role === role}
+                  title={ROLE_LABELS[role]}
+                  onClick={() => update({ role })}
+                >
+                  <RoleBadge role={role} compact />
+                </button>
+              ))}
+            </div>
             {!isQuickPlay(filters) && (
               <RankFilter
                 value={filters.tier}
@@ -198,31 +256,6 @@ export function MapPage() {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
-            <div className="segmented" role="group" aria-label="Role">
-              <button
-                type="button"
-                className={clsx("segmented__item", {
-                  "segmented__item--active": filters.role === null,
-                })}
-                aria-pressed={filters.role === null}
-                onClick={() => update({ role: null })}
-              >
-                <AllRolesBadge label="All roles" />
-              </button>
-              {ROLES.map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  className={clsx("segmented__item", {
-                    "segmented__item--active": filters.role === role,
-                  })}
-                  aria-pressed={filters.role === role}
-                  onClick={() => update({ role })}
-                >
-                  <RoleBadge role={role} />
-                </button>
-              ))}
-            </div>
           </div>
         </FiltersPanel>
         {stats.loading && <TableSkeleton label="Loading statistics" />}
@@ -255,7 +288,7 @@ export function MapPage() {
                 showDelta
                 sort={filters.sort}
                 direction={filters.direction}
-                onSort={changeSort}
+                onSort={sortAndScrollToSection}
                 heroLinkSuffix={linkSuffix}
               />
             )}

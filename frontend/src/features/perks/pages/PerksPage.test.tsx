@@ -181,7 +181,7 @@ describe("PerksPage", () => {
     expect(screen.queryByText("Ana")).not.toBeInTheDocument();
   });
 
-  it("shows perk descriptions in a tooltip and has no detailed view", async () => {
+  it("lists perk names and ratings only, without tooltips or a detailed view", async () => {
     render(
       <MemoryRouter>
         <PerksPage />
@@ -195,10 +195,8 @@ describe("PerksPage", () => {
       screen.getByText("Sharp Eye").closest(".perk-tile__trigger") as Element,
     );
 
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Better aim");
-    expect(screen.getByRole("tooltip")).toHaveTextContent(
-      "Take it on ranged maps",
-    );
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(screen.queryByText("Better aim")).not.toBeInTheDocument();
   });
 
   it("reads the filters from the address", async () => {

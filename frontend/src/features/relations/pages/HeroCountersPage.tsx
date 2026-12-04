@@ -16,7 +16,7 @@ import {
   fetchHeroCategories,
   fetchSynergies,
 } from "../api/relationsApi";
-import { RelationTabs } from "../components/RelationTabs";
+import { RelationColumns } from "../components/RelationColumns";
 import { useRelationFeedback } from "../hooks/useRelationFeedback";
 import {
   RELATION_TAB_SLUGS,
@@ -144,11 +144,12 @@ export function HeroCountersPage() {
       allLabel="All counters"
       title={relationsTitle(current.name, hasSynergies)}
       subtitle="Curated recommendations, not statistics."
+      banner
     >
       {empty ? (
         <EmptyState>No recommendations for {current.name} yet.</EmptyState>
       ) : (
-        <RelationTabs
+        <RelationColumns
           heroSlug={slug}
           strongAgainst={counters.data.counters}
           counteredBy={counters.data.counteredBy}
@@ -157,7 +158,6 @@ export function HeroCountersPage() {
           categoryMatchups={matchups}
           feedback={feedback}
           heroName={current.name}
-          showHeading={false}
         />
       )}
     </HeroSubPageLayout>

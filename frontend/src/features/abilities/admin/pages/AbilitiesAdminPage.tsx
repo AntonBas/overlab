@@ -128,12 +128,14 @@ export function AbilitiesAdminPage() {
       )}
       {heroes.data && (
         <>
-          <HeroSelect
-            label="Hero"
-            value={selected}
-            heroes={heroes.data}
-            onChange={setHeroSlug}
-          />
+          <div className="table-search filters">
+            <HeroSelect
+              label="Hero"
+              value={selected}
+              heroes={heroes.data}
+              onChange={setHeroSlug}
+            />
+          </div>
           <p className="muted">
             Choose the slot each ability uses; the key in parentheses is the PC
             default. The site shows the matching button on PC, Xbox, PlayStation

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Menu, X } from "lucide-react";
+import { LogIn, LogOut, Menu, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../../features/auth";
@@ -119,30 +119,43 @@ export function Header() {
                   aria-hidden="true"
                   inert
                 >
-                  <span className="nav__link">My Overlab</span>
-                  <span className="button button--ghost">Sign out</span>
+                  <span className="button button--compact site-header__auth">
+                    <UserRound aria-hidden="true" size={18} />
+                  </span>
+                  <span className="button button--compact site-header__auth">
+                    <LogOut aria-hidden="true" size={18} />
+                  </span>
                 </div>
               )}
               {!loading && user && (
                 <>
-                  <Link className="nav__link" to="/me" title={user.displayName}>
-                    My Overlab
+                  <Link
+                    className="button button--compact site-header__auth"
+                    to="/me"
+                    title={`My Overlab: ${user.displayName}`}
+                  >
+                    <UserRound aria-hidden="true" size={18} />
+                    <span className="site-header__auth-label">My Overlab</span>
                   </Link>
                   <button
                     type="button"
-                    className="button button--ghost"
+                    className="button button--compact site-header__auth"
+                    title="Sign out"
                     onClick={() => void signOut()}
                   >
-                    Sign out
+                    <LogOut aria-hidden="true" size={18} />
+                    <span className="site-header__auth-label">Sign out</span>
                   </button>
                 </>
               )}
               {!loading && !user && (
                 <Link
-                  className="button button--compact site-header__signin"
+                  className="button button--compact site-header__auth"
                   to="/login"
+                  title="Sign in"
                 >
-                  Sign in
+                  <LogIn aria-hidden="true" size={18} />
+                  <span className="site-header__auth-label">Sign in</span>
                 </Link>
               )}
             </div>

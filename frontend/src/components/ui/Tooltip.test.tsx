@@ -25,6 +25,25 @@ describe("Tooltip", () => {
     ).toHaveAccessibleDescription("Shoots a dart");
   });
 
+  it("closes at once when the pointer leaves a plain tooltip", async () => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip
+        content="Shoots a dart"
+        tipClassName="tip"
+        openTipClassName="tip--open"
+      >
+        {() => <button>Dart</button>}
+      </Tooltip>,
+    );
+
+    await user.hover(screen.getByRole("button", { name: "Dart" }));
+    expect(screen.getByRole("tooltip")).toHaveClass("tip--open");
+
+    await user.unhover(screen.getByRole("button", { name: "Dart" }));
+    expect(screen.getByRole("tooltip")).not.toHaveClass("tip--open");
+  });
+
   it("opens on focus and closes on Escape", async () => {
     const user = userEvent.setup();
     render(

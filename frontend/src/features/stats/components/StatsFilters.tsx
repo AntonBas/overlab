@@ -11,6 +11,7 @@ import { RoleBadge } from "../../../components/ui/RoleBadge";
 import clsx from "clsx";
 import { Thumbnail } from "../../../components/ui/Thumbnail";
 import type { HeroRole } from "../../../types/hero";
+import { ROLE_LABELS } from "../../../utils/format";
 import type { GameMap } from "../../../types/map";
 import { PLATFORM_OPTIONS, REGION_OPTIONS } from "../filterOptions";
 import { useCoverage } from "../context/useCoverage";
@@ -68,6 +69,33 @@ export function StatsFilters({
         aria-label="Statistics filters"
         onSubmit={(event) => event.preventDefault()}
       >
+        <div className="segmented" role="group" aria-label="Role">
+          <button
+            type="button"
+            className={clsx("segmented__item", {
+              "segmented__item--active": filters.role === null,
+            })}
+            aria-pressed={filters.role === null}
+            title="All roles"
+            onClick={() => onChange({ role: null })}
+          >
+            <AllRolesBadge label="All roles" compact />
+          </button>
+          {ROLES.map((role: HeroRole) => (
+            <button
+              key={role}
+              type="button"
+              className={clsx("segmented__item", {
+                "segmented__item--active": filters.role === role,
+              })}
+              aria-pressed={filters.role === role}
+              title={ROLE_LABELS[role]}
+              onClick={() => onChange({ role })}
+            >
+              <RoleBadge role={role} compact />
+            </button>
+          ))}
+        </div>
         {!quickPlay && (
           <RankFilter
             value={filters.tier}
@@ -115,32 +143,6 @@ export function StatsFilters({
             />
           </label>
         )}
-
-        <div className="segmented" role="group" aria-label="Role">
-          <button
-            type="button"
-            className={clsx("segmented__item", {
-              "segmented__item--active": filters.role === null,
-            })}
-            aria-pressed={filters.role === null}
-            onClick={() => onChange({ role: null })}
-          >
-            <AllRolesBadge label="All roles" />
-          </button>
-          {ROLES.map((role: HeroRole) => (
-            <button
-              key={role}
-              type="button"
-              className={clsx("segmented__item", {
-                "segmented__item--active": filters.role === role,
-              })}
-              aria-pressed={filters.role === role}
-              onClick={() => onChange({ role })}
-            >
-              <RoleBadge role={role} />
-            </button>
-          ))}
-        </div>
         {tiers.length <= 1 && !quickPlay && (
           <p className="filters__note muted">
             Ranks are not collected for this platform and region yet. Overall

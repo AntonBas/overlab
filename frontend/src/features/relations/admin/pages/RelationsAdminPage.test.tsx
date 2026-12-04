@@ -47,14 +47,14 @@ describe("RelationsAdminPage", () => {
   it("lists relations with hero names", async () => {
     renderWithRouter(<RelationsAdminPage />, "/admin/relations");
 
-    expect(await screen.findByText("Counter")).toBeInTheDocument();
+    expect(await screen.findByText("is strong against")).toBeInTheDocument();
     expect(screen.getByText("Ana")).toBeInTheDocument();
     expect(screen.getByText("Reaper")).toBeInTheDocument();
   });
 
   it("filters relations by hero", async () => {
     renderWithRouter(<RelationsAdminPage />, "/admin/relations");
-    await screen.findByText("Counter");
+    await screen.findByText("is strong against");
 
     await screen.findByRole("combobox", { name: "Filter by hero" });
     await pickHero("Filter by hero", "Ana");
@@ -64,7 +64,7 @@ describe("RelationsAdminPage", () => {
 
   it("creates a relation between two heroes", async () => {
     renderWithRouter(<RelationsAdminPage />, "/admin/relations");
-    await screen.findByText("Counter");
+    await screen.findByText("is strong against");
     await screen.findByRole("combobox", { name: "Filter by hero" });
 
     await userEvent.click(screen.getByRole("button", { name: "New relation" }));
@@ -83,7 +83,7 @@ describe("RelationsAdminPage", () => {
 
   it("deletes a relation after confirmation", async () => {
     renderWithRouter(<RelationsAdminPage />, "/admin/relations");
-    await screen.findByText("Counter");
+    await screen.findByText("is strong against");
 
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     const buttons = screen.getAllByRole("button", { name: "Delete" });

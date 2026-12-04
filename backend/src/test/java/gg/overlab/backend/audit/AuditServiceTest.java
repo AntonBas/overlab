@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import gg.overlab.backend.config.security.AuthenticatedUser;
 import gg.overlab.backend.config.security.UserRole;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -65,7 +66,8 @@ class AuditServiceTest {
 
         AuditEntry entry = captureEntry();
         assertThat(entry.action()).isEqualTo(AuditAction.UPDATE);
-        assertThat(entry.changes()).containsOnlyKeys("recommendation");
+        assertThat(entry.changes()).containsOnlyKeys("recommendation", "about");
+        assertThat(entry.changes().get("about")).isEqualTo(Map.of("name", "Quick Sleep"));
     }
 
     @Test

@@ -7,14 +7,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CategoryAvatar } from "./CategoryAvatar";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
-import type {
-  CategoryMatchup,
-  CategoryMatchupType,
-  HeroCategory,
-  RelatedHero,
-} from "../../../types/hero";
+import type { RelatedHero } from "../../../types/hero";
+import { ROLES } from "../../stats";
 import { relationPath, type RelationTabId } from "../utils/relationPaths";
 import { relationsTitle } from "../utils/relationsTitle";
 
@@ -24,27 +19,26 @@ interface RelationsOverviewProps {
   strongAgainst: RelatedHero[];
   counteredBy: RelatedHero[];
   synergies: RelatedHero[];
-  categories?: HeroCategory[];
-  categoryMatchups?: CategoryMatchup[];
   moreHref: string;
 }
 
 interface OverviewRow {
   key: RelationTabId;
   label: string;
-  groups: { category: HeroCategory; matchup: CategoryMatchup }[];
   heroes: RelatedHero[];
 }
 
-const HEROES_PER_ROW = 6;
+function byRole(heroes: RelatedHero[]): RelatedHero[] {
+  return [...heroes].sort(
+    (first, second) => ROLES.indexOf(first.role) - ROLES.indexOf(second.role),
+  );
+}
 
 const ROW_ICONS: Record<RelationTabId, LucideIcon> = {
   strong: TrendingUp,
   struggles: TrendingDown,
   synergies: Handshake,
 };
-const NO_CATEGORIES: HeroCategory[] = [];
-const NO_MATCHUPS: CategoryMatchup[] = [];
 
 export function RelationsOverview({
   heroSlug,
@@ -52,40 +46,14 @@ export function RelationsOverview({
   strongAgainst,
   counteredBy,
   synergies,
-  categories = NO_CATEGORIES,
-  categoryMatchups = NO_MATCHUPS,
   moreHref,
 }: RelationsOverviewProps) {
-  const categoriesBySlug = new Map(
-    categories.map((category) => [category.slug, category]),
-  );
-
-  function buildRow(
-    key: RelationTabId,
-    label: string,
-    type: CategoryMatchupType,
-    heroes: RelatedHero[],
-  ): OverviewRow {
-    const matchups = categoryMatchups.filter(
-      (matchup) =>
-        matchup.type === type && categoriesBySlug.has(matchup.categorySlug),
-    );
-    return {
-      key,
-      label,
-      groups: matchups.flatMap((matchup) => {
-        const category = categoriesBySlug.get(matchup.categorySlug);
-        return category ? [{ category, matchup }] : [];
-      }),
-      heroes,
-    };
-  }
-
-  const rows = [
-    buildRow("strong", "Strong against", "STRONG_AGAINST", strongAgainst),
-    buildRow("struggles", "Struggles against", "WEAK_AGAINST", counteredBy),
-    buildRow("synergies", "Works well with", "WORKS_WITH", synergies),
-  ].filter((row) => row.groups.length + row.heroes.length > 0);
+  const candidates: OverviewRow[] = [
+    { key: "strong", label: "Strong against", heroes: strongAgainst },
+    { key: "struggles", label: "Struggles against", heroes: counteredBy },
+    { key: "synergies", label: "Works well with", heroes: synergies },
+  ];
+  const rows = candidates.filter((row) => row.heroes.length > 0);
 
   if (rows.length === 0) {
     return null;
@@ -105,7 +73,6 @@ export function RelationsOverview({
       </div>
       <ul className="relations-overview">
         {rows.map((row) => {
-          const hidden = Math.max(0, row.heroes.length - HEROES_PER_ROW);
           const RowIcon = ROW_ICONS[row.key];
           return (
             <li
@@ -123,21 +90,7 @@ export function RelationsOverview({
                 {row.label}
               </span>
               <span className="relations-overview__heroes">
-                {row.groups.map((group) => (
-                  <CategoryAvatar
-                    key={group.category.slug}
-                    category={group.category}
-                    matchup={group.matchup}
-                    to={relationPath(heroSlug, row.key, group.category.slug)}
-                  />
-                ))}
-                {row.groups.length > 0 && row.heroes.length > 0 && (
-                  <span
-                    className="relations-overview__divider"
-                    aria-hidden="true"
-                  />
-                )}
-                {row.heroes.slice(0, HEROES_PER_ROW).map((hero) => (
+                {byRole(row.heroes).map((hero) => (
                   <Link
                     key={hero.slug}
                     className={clsx(
@@ -157,14 +110,6 @@ export function RelationsOverview({
                     <span className="relation-avatar__name">{hero.name}</span>
                   </Link>
                 ))}
-                {hidden > 0 && (
-                  <Link
-                    className="relations-overview__more"
-                    to={relationPath(heroSlug, row.key)}
-                  >
-                    +{hidden}
-                  </Link>
-                )}
               </span>
             </li>
           );

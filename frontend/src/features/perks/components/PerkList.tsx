@@ -1,7 +1,6 @@
 import { NewBadge } from "../../../components/ui/NewBadge";
 import clsx from "clsx";
 import { Thumbnail } from "../../../components/ui/Thumbnail";
-import { Tooltip } from "../../../components/ui/Tooltip";
 import type {
   Perk,
   PerkPosition,
@@ -73,90 +72,36 @@ function PerkCard({ perk }: { perk: Perk }) {
 
 function CompactPerkTile({ perk }: { perk: Perk }) {
   const position = positionOf(perk);
-  const hasTip = Boolean(perk.description || perk.recommendationNote);
   return (
     <li
-      data-tip-anchor
       className={clsx(
         "perk-tile",
         `perk-card--${position.toLowerCase()}`,
         `perk-card--${perk.recommendation.toLowerCase()}`,
       )}
     >
-      <Tooltip
-        mount="open"
-        disabled={!hasTip}
-        describeTrigger
-        triggerClassName="perk-tile__trigger"
-        triggerProps={
-          hasTip
-            ? { tabIndex: 0, role: "group", "aria-label": perk.name }
-            : undefined
-        }
-        tipClassName={clsx(
-          "perk-tip",
-          "perk-tip--interactive",
-          `perk-tip--${perk.recommendation.toLowerCase()}`,
-        )}
-        content={
-          <>
-            <span className="perk-tip__header">
-              <Thumbnail
-                url={perk.iconUrl}
-                width={36}
-                height={36}
-                className="perk-tip__icon"
-              />
-              <span className="perk-tip__title">
-                <strong>{perk.name}</strong>
-                {perk.recentlyAdded && <NewBadge />}
-                <span
-                  className={clsx(
-                    "tag",
-                    `tag--${perk.recommendation.toLowerCase()}`,
-                  )}
-                >
-                  {RECOMMENDATION_LABELS[perk.recommendation]}
-                </span>
-              </span>
+      <span className="perk-tile__trigger">
+        <Thumbnail
+          url={perk.iconUrl}
+          width={44}
+          height={44}
+          className="perk-tile__icon"
+        />
+        <span className="perk-tile__body">
+          <span className="perk-tile__heading">
+            <strong>{perk.name}</strong>
+            {perk.recentlyAdded && <NewBadge />}
+            <span
+              className={clsx(
+                "tag",
+                `tag--${perk.recommendation.toLowerCase()}`,
+              )}
+            >
+              {RECOMMENDATION_LABELS[perk.recommendation]}
             </span>
-            {perk.description && (
-              <span className="perk-tip__text">{perk.description}</span>
-            )}
-            {perk.recommendationNote && (
-              <span className="perk-tip__note">
-                <span className="perk-tip__label">Why this rating</span>
-                <AbilityText text={perk.recommendationNote} />
-              </span>
-            )}
-          </>
-        }
-      >
-        {() => (
-          <>
-            <Thumbnail
-              url={perk.iconUrl}
-              width={44}
-              height={44}
-              className="perk-tile__icon"
-            />
-            <span className="perk-tile__body">
-              <span className="perk-tile__heading">
-                <strong>{perk.name}</strong>
-                {perk.recentlyAdded && <NewBadge />}
-                <span
-                  className={clsx(
-                    "tag",
-                    `tag--${perk.recommendation.toLowerCase()}`,
-                  )}
-                >
-                  {RECOMMENDATION_LABELS[perk.recommendation]}
-                </span>
-              </span>
-            </span>
-          </>
-        )}
-      </Tooltip>
+          </span>
+        </span>
+      </span>
     </li>
   );
 }

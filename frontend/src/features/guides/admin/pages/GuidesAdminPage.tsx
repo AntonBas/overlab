@@ -50,7 +50,7 @@ export function GuidesAdminPage() {
   return (
     <>
       <PageHeader title="Guides" />
-      <div className="table-search">
+      <div className="table-search filters">
         {heroes.data && (
           <HeroSelect
             label="Filter by hero"

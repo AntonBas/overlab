@@ -19,9 +19,11 @@ export function FavoritesFilterButton({
         type="button"
         className={clsx("button", { "button--ghost": !active })}
         aria-pressed={active}
+        title="Only favorites"
         onClick={signedIn ? onToggle : sendToLogin}
       >
-        <span aria-hidden="true">{active ? "★" : "☆"}</span> Only favorites
+        <span aria-hidden="true">{active ? "★" : "☆"}</span>
+        <span className="favorites-filter__text"> Only favorites</span>
       </button>
     </div>
   );

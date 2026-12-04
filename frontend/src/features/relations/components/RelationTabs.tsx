@@ -1,9 +1,9 @@
 import clsx from "clsx";
+import { Crosshair, ShieldOff, Users, type LucideIcon } from "lucide-react";
 import { useId, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type {
   CategoryMatchup,
-  CategoryMatchupType,
   HeroCategory,
   RelatedHero,
 } from "../../../types/hero";
@@ -16,13 +16,7 @@ import {
 import { KEEP_SCROLL_STATE } from "../../../utils/keepScroll";
 import { RelatedHeroes } from "./RelatedHeroes";
 import { relationsTitle } from "../utils/relationsTitle";
-
-interface RelationTab {
-  id: RelationTabId;
-  label: string;
-  heroes: RelatedHero[];
-  matchups: CategoryMatchup[];
-}
+import { buildRelationTabs } from "../utils/buildRelationTabs";
 
 interface RelationTabsProps {
   heroSlug: string;
@@ -37,10 +31,10 @@ interface RelationTabsProps {
   showHeading?: boolean;
 }
 
-const MATCHUP_TYPES: Record<RelationTabId, CategoryMatchupType> = {
-  strong: "STRONG_AGAINST",
-  struggles: "WEAK_AGAINST",
-  synergies: "WORKS_WITH",
+const TAB_ICONS: Record<RelationTabId, LucideIcon> = {
+  strong: Crosshair,
+  struggles: ShieldOff,
+  synergies: Users,
 };
 
 const NO_MATCHUPS: CategoryMatchup[] = [];
@@ -61,38 +55,13 @@ export function RelationTabs({
   const baseId = useId();
   const navigate = useNavigate();
   const { tab: requestedTab, related: requestedRelated } = useParams();
-  const categoriesBySlug = new Map(
-    categories.map((category) => [category.slug, category]),
-  );
-  const matchupsOf = (id: RelationTabId) =>
-    categoryMatchups.filter(
-      (matchup) =>
-        matchup.type === MATCHUP_TYPES[id] &&
-        categoriesBySlug.has(matchup.categorySlug),
-    );
-  const allTabs: RelationTab[] = [
-    {
-      id: "strong",
-      label: "Strong against",
-      heroes: strongAgainst,
-      matchups: matchupsOf("strong"),
-    },
-    {
-      id: "struggles",
-      label: "Struggles against",
-      heroes: counteredBy,
-      matchups: matchupsOf("struggles"),
-    },
-    {
-      id: "synergies",
-      label: "Works well with",
-      heroes: synergies,
-      matchups: matchupsOf("synergies"),
-    },
-  ];
-  const tabs = allTabs.filter(
-    (tab) => tab.heroes.length + tab.matchups.length > 0,
-  );
+  const tabs = buildRelationTabs({
+    strongAgainst,
+    counteredBy,
+    synergies,
+    categoryMatchups,
+    categories,
+  });
 
   if (tabs.length === 0) {
     return null;
@@ -111,11 +80,6 @@ export function RelationTabs({
     document.getElementById(`${baseId}-tab-${target.id}`)?.focus();
   }
 
-  const groups = active.matchups.flatMap((matchup) => {
-    const category = categoriesBySlug.get(matchup.categorySlug);
-    return category ? [{ category, note: matchup.note }] : [];
-  });
-
   return (
     <section className="section">
       {showHeading && (
@@ -128,49 +92,54 @@ export function RelationTabs({
       {description && (
         <p className="muted section__description">{description}</p>
       )}
-      <div className="segmented" role="tablist" aria-label={sectionLabel}>
-        {tabs.map((tab) => (
-          <Link
-            key={tab.id}
-            id={`${baseId}-tab-${tab.id}`}
-            to={relationPath(heroSlug, tab.id)}
-            state={KEEP_SCROLL_STATE}
-            role="tab"
-            className={clsx("segmented__item", {
-              "segmented__item--active": tab.id === active.id,
-            })}
-            aria-selected={tab.id === active.id}
-            aria-controls={`${baseId}-panel`}
-            tabIndex={tab.id === active.id ? 0 : -1}
-            onKeyDown={(event) => {
-              if (event.key === "ArrowRight") {
-                move(event, 1);
-              } else if (event.key === "ArrowLeft") {
-                move(event, -1);
-              }
-            }}
-          >
-            {tab.label}{" "}
-            <span className="segmented__count">
-              {tab.heroes.length + tab.matchups.length}
-            </span>
-          </Link>
-        ))}
+      <div
+        className="relation-tabs__list"
+        role="tablist"
+        aria-label={sectionLabel}
+      >
+        {tabs.map((tab) => {
+          const Icon = TAB_ICONS[tab.id];
+          return (
+            <Link
+              key={tab.id}
+              id={`${baseId}-tab-${tab.id}`}
+              to={relationPath(heroSlug, tab.id)}
+              state={KEEP_SCROLL_STATE}
+              role="tab"
+              className={clsx("relation-tab", `relation-tab--${tab.id}`, {
+                "relation-tab--active": tab.id === active.id,
+              })}
+              aria-selected={tab.id === active.id}
+              aria-controls={`${baseId}-panel`}
+              tabIndex={tab.id === active.id ? 0 : -1}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight") {
+                  move(event, 1);
+                } else if (event.key === "ArrowLeft") {
+                  move(event, -1);
+                }
+              }}
+            >
+              <Icon className="relation-tab__icon" aria-hidden="true" />
+              {tab.label}
+            </Link>
+          );
+        })}
       </div>
       <div
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${active.id}`}
-        className="relation-tabs__panel"
+        className={`relation-tabs__panel relation-tabs__panel--${active.id}`}
       >
-        {active.heroes.length + groups.length > 0 && (
+        {active.heroes.length + active.groups.length > 0 && (
           <RelatedHeroes
             key={active.id}
             heroSlug={heroSlug}
             tab={active.id}
             selectedSlug={requestedRelated}
             heroes={active.heroes}
-            groups={groups}
+            groups={active.groups}
             type={active.id === "synergies" ? "SYNERGY" : "COUNTER"}
             feedback={feedback}
           />

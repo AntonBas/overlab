@@ -1,39 +1,30 @@
-import type { AuditAction } from "../types";
-import { formatAuditValue, splitWords } from "../utils/audit";
-
-function isTransition(value: unknown): value is { from: unknown; to: unknown } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "from" in value &&
-    "to" in value
-  );
-}
+import type { AuditDetail } from "../utils/auditStory";
 
 interface ChangeViewProps {
-  action: AuditAction;
-  changes: Record<string, unknown> | null;
+  details: AuditDetail[];
 }
 
-export function ChangeView({ action, changes }: ChangeViewProps) {
-  if (!changes || Object.keys(changes).length === 0) {
+export function ChangeView({ details }: ChangeViewProps) {
+  if (details.length === 0) {
     return null;
   }
   return (
-    <ul className="audit-changes">
-      {Object.entries(changes).map(([field, value]) => (
-        <li key={field}>
-          <strong>{splitWords(field)}</strong>:{" "}
-          {action === "UPDATE" && isTransition(value) ? (
-            <>
-              <del>{formatAuditValue(value.from)}</del> &rarr;{" "}
-              <ins>{formatAuditValue(value.to)}</ins>
-            </>
-          ) : (
-            <span>{formatAuditValue(value)}</span>
-          )}
-        </li>
-      ))}
-    </ul>
+    <details className="audit-details">
+      <summary>Details</summary>
+      <ul className="audit-changes">
+        {details.map((detail) => (
+          <li key={detail.label}>
+            <strong>{detail.label}</strong>:{" "}
+            {detail.from !== undefined && detail.to !== undefined ? (
+              <>
+                <del>{detail.from}</del> &rarr; <ins>{detail.to}</ins>
+              </>
+            ) : (
+              <span>{detail.value}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

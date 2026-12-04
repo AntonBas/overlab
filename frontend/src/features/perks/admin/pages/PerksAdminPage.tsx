@@ -180,7 +180,8 @@ function PerkForm({ heroSlug, perk, onSaved, onClose }: PerkFormProps) {
 export function PerksAdminPage() {
   usePageTitle("Admin: perks");
   const heroes = useHeroOptions();
-  const [heroSlug, setHeroSlug] = useState("");
+  const [chosenHeroSlug, setHeroSlug] = useState("");
+  const heroSlug = chosenHeroSlug || (heroes.data?.[0]?.slug ?? "");
   const perks = useFetch(
     () => (heroSlug ? fetchPerks(heroSlug) : Promise.resolve([] as Perk[])),
     [heroSlug],
@@ -206,29 +207,12 @@ export function PerksAdminPage() {
 
   return (
     <>
-      <PageHeader
-        title="Perks"
-        actions={
-          <button
-            type="button"
-            className="button button--ghost"
-            disabled={importing.saving}
-            onClick={() =>
-              importing.run(
-                importPerks,
-                "Import started. It takes a few minutes; reload the list afterwards.",
-              )
-            }
-          >
-            Import from Blizzard
-          </button>
-        }
-      />
+      <PageHeader title="Perks" />
       <StatusMessage error={importing.error} />
       {heroes.error && (
         <ErrorMessage failure={heroes.error} onRetry={heroes.reload} />
       )}
-      <div className="table-search">
+      <div className="table-search filters">
         {heroes.data && (
           <HeroSelect
             label="Hero"
@@ -242,8 +226,21 @@ export function PerksAdminPage() {
             }}
           />
         )}
-        {heroSlug && (
-          <div className="table-search__action">
+        <div className="table-search__action">
+          <button
+            type="button"
+            className="button button--ghost"
+            disabled={importing.saving}
+            onClick={() =>
+              importing.run(
+                importPerks,
+                "Import started. It takes a few minutes; reload the list afterwards.",
+              )
+            }
+          >
+            Import from Blizzard
+          </button>
+          {heroSlug && (
             <button
               type="button"
               className="button"
@@ -252,8 +249,8 @@ export function PerksAdminPage() {
               <Plus size={16} aria-hidden="true" />
               New perk
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       <StatusMessage error={removal.error} />
       {heroSlug && perks.loading && <Spinner label="Loading perks" />}
