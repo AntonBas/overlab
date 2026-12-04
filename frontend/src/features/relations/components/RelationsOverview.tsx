@@ -1,7 +1,6 @@
 import { SectionLink } from "../../../components/ui/SectionLink";
 import clsx from "clsx";
 import {
-  ChevronRight,
   Handshake,
   TrendingDown,
   TrendingUp,
@@ -9,7 +8,6 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { HeroPortrait } from "../../../components/ui/HeroPortrait";
-import { RoleBadge } from "../../../components/ui/RoleBadge";
 import type { RelatedHero } from "../../../types/hero";
 import { ROLES } from "../../stats";
 import { relationPath, type RelationTabId } from "../utils/relationPaths";
@@ -30,34 +28,10 @@ interface OverviewRow {
   heroes: RelatedHero[];
 }
 
-const HEROES_PER_ROW = 6;
-
-function pickBalanced(heroes: RelatedHero[], limit: number): RelatedHero[] {
-  const queues = ROLES.map((role) =>
-    heroes.filter((hero) => hero.role === role),
-  );
-  const picked: RelatedHero[] = [];
-  for (let round = 0; picked.length < limit; round += 1) {
-    const before = picked.length;
-    for (const queue of queues) {
-      if (queue[round] && picked.length < limit) {
-        picked.push(queue[round]);
-      }
-    }
-    if (picked.length === before) {
-      break;
-    }
-  }
-  return picked.sort(
+function byRole(heroes: RelatedHero[]): RelatedHero[] {
+  return [...heroes].sort(
     (first, second) => ROLES.indexOf(first.role) - ROLES.indexOf(second.role),
   );
-}
-
-function roleGroups(heroes: RelatedHero[]) {
-  return ROLES.map((role) => ({
-    role,
-    heroes: heroes.filter((hero) => hero.role === role),
-  })).filter((group) => group.heroes.length > 0);
 }
 
 const ROW_ICONS: Record<RelationTabId, LucideIcon> = {
@@ -99,7 +73,6 @@ export function RelationsOverview({
       </div>
       <ul className="relations-overview">
         {rows.map((row) => {
-          const hidden = Math.max(0, row.heroes.length - HEROES_PER_ROW);
           const RowIcon = ROW_ICONS[row.key];
           return (
             <li
@@ -117,50 +90,26 @@ export function RelationsOverview({
                 {row.label}
               </span>
               <span className="relations-overview__heroes">
-                {roleGroups(pickBalanced(row.heroes, HEROES_PER_ROW)).map(
-                  (group) => (
-                    <span
-                      key={group.role}
-                      className="relations-overview__group"
-                    >
-                      <span className="relations-overview__role">
-                        <RoleBadge role={group.role} />
-                      </span>
-                      {group.heroes.map((hero) => (
-                        <Link
-                          key={hero.slug}
-                          className={clsx(
-                            "relation-avatar",
-                            `relation-avatar--${hero.role.toLowerCase()}`,
-                          )}
-                          to={relationPath(heroSlug, row.key, hero.slug)}
-                          title={hero.name}
-                        >
-                          <span className="relation-avatar__image">
-                            <HeroPortrait
-                              name={hero.name}
-                              url={hero.portraitUrl}
-                              size={32}
-                            />
-                          </span>
-                          <span className="relation-avatar__name">
-                            {hero.name}
-                          </span>
-                        </Link>
-                      ))}
-                    </span>
-                  ),
-                )}
-                {hidden > 0 && (
+                {byRole(row.heroes).map((hero) => (
                   <Link
-                    className="relations-overview__more"
-                    to={relationPath(heroSlug, row.key)}
-                    aria-label={`See ${hidden} more`}
-                    title="See all"
+                    key={hero.slug}
+                    className={clsx(
+                      "relation-avatar",
+                      `relation-avatar--${hero.role.toLowerCase()}`,
+                    )}
+                    to={relationPath(heroSlug, row.key, hero.slug)}
+                    title={hero.name}
                   >
-                    <ChevronRight size={16} aria-hidden="true" />
+                    <span className="relation-avatar__image">
+                      <HeroPortrait
+                        name={hero.name}
+                        url={hero.portraitUrl}
+                        size={32}
+                      />
+                    </span>
+                    <span className="relation-avatar__name">{hero.name}</span>
                   </Link>
-                )}
+                ))}
               </span>
             </li>
           );

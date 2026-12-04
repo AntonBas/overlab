@@ -696,42 +696,6 @@
   align-items: center;
 }
 
-.relations-overview__group {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  margin-right: var(--space-12);
-}
-
-.relations-overview__role {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  margin-right: var(--space-4);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-}
-
-.relations-overview__more {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  align-self: flex-start;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  margin: var(--space-4) var(--space-4) 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.relations-overview__more:hover {
-  background: var(--hover-wash);
-}
-
 @media (max-width: 640px) {
   .relations-overview__row {
     grid-template-columns: 1fr;
